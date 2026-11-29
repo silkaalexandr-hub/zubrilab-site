@@ -175,7 +175,7 @@ body{margin:0;background:var(--bg)}
 </style>
 <div class="wrap">
   <section class="head">
-    <div class="brand"><a href="/zh/"><span class="mark" aria-hidden="true">З</span><span>Зубрила<small style="display:block;font-family:var(--f-body);font-weight:600;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mustard-ink)">китайский · HSK 1–6</small></span></a><span class="trial" id="trialPill" hidden></span></div>
+    <div class="brand"><a href="/zh/"><span class="mark" aria-hidden="true">З</span><span>Зубрила<small style="display:block;font-family:var(--f-body);font-weight:600;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mustard-ink)">HSK 3.0 · научный метод</small></span></a><span class="trial" id="trialPill" hidden></span></div>
     <div class="big"><strong id="learned">0</strong><span>выучено из <b id="totalWords">0</b></span></div>
     <div class="bar"><i class="l" id="barL"></i><i class="p" id="barP"></i></div>
   </section>
@@ -585,12 +585,10 @@ function showPaywall(){
   $('answerArea').innerHTML='';$('verdict').textContent='';
   let n=0;for(const k in W)n++;
   $('stage').innerHTML='<div class="pay">'+
-    '<h2 style="margin-bottom:.4rem">'+(expired?n+' слов уже в работе — не бросай их':'Открой все слова HSK 1–6')+'</h2>'+
-    '<p style="margin:.2rem 0 .8rem">'+(expired?'Прогресс сохранён. Продли доступ и продолжай с того же места.':'Научный метод: слова возвращаются на проверку через 7, 14, 28 дней — и не забываются.')+'</p>'+
-    '<button class="btn primary" id="btnLife" style="display:block;width:100%;margin:.2rem 0 .2rem;padding:.95rem 1rem;font-size:1.05rem">Навсегда — 490 ₽<br><small style="font-weight:400;opacity:.85">один платёж, без подписки</small></button>'+
-    '<button class="btn" id="btnTrial" style="display:block;width:100%;margin:.5rem 0 .3rem">'+(expired?'Подписка 199 ₽ в месяц':'7 дней бесплатно, затем 199&nbsp;₽ в&nbsp;месяц')+'</button>'+
-    '<p style="font-size:.8rem;text-align:center;margin:.2rem 0 .6rem;color:var(--muted)">'+(expired?'Отменить можно в любой момент.':'Для пробного периода заблокируем 1 ₽ на карте и вернём. Отменить можно до конца 7 дней — ничего не спишется.')+'</p>'+
-    (expired?'':'<details style="font-size:.85rem;margin:.2rem 0 .6rem"><summary style="cursor:pointer;text-align:center;color:var(--muted)">Как работает пробный период</summary><div class="steps3"><div><span class="d">1</span><span><b>Сегодня</b>Полный доступ ко всему словарю</span></div><div><span class="d">5</span><span><b>5-й день</b>Напомним, что пробный период заканчивается</span></div><div><span class="d">8</span><span><b>8-й день</b>Списание 199 ₽ в месяц, если не отменишь</span></div></div></details>')+
+    '<h2 style="margin-bottom:.4rem">'+(expired?n+' слов уже в работе — не бросай их':'Все слова HSK 3.0')+'</h2>'+
+    '<p style="margin:.2rem 0 .9rem">'+(expired?'Прогресс сохранён. Продли доступ и продолжай с того же места.':'Научный метод запоминания: слово возвращается через 7, 14, 28 дней — и не забывается.')+'</p>'+
+    '<button class="btn primary" id="btnLife" style="display:block;width:100%;margin:.2rem 0 .2rem;padding:1rem 1rem;font-size:1.1rem"><b style="font-size:1.2em;letter-spacing:.02em">ВСЕГО 490&nbsp;₽</b> — навсегда<br><small style="font-weight:400;opacity:.85">один платёж, без подписки</small></button>'+
+    '<p style="text-align:center;margin:.55rem 0 .7rem"><button class="btn" id="btnTrial" style="width:auto;font-size:.85rem;padding:.45rem .9rem">или подписка 199&nbsp;₽ в&nbsp;месяц</button></p>'+
     '<details id="restoreBox" style="text-align:center;font-size:.85rem;margin:.6rem 0"><summary style="cursor:pointer;font-weight:600">Уже покупали? Восстановить доступ</summary><p style="margin:.5rem 0" id="rsHint">Введите почту, которую указывали при покупке, — пришлём код.</p><div style="display:flex;flex-direction:column;gap:.5rem"><input id="rsIn" type="email" inputmode="email" autocomplete="email" placeholder="Ваша почта" style="flex:1;min-width:0;padding:.6rem .8rem;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--card);color:var(--fg)"><button class="btn" id="btnRs" style="width:100%;margin:0">Получить код</button></div></details>'+
     '<details style="text-align:center;font-size:.85rem;margin:.4rem 0"><summary style="cursor:pointer;color:var(--muted)">Есть код доступа?</summary><div style="display:flex;gap:.5rem;margin-top:.5rem"><input id="codeIn" autocomplete="off" autocapitalize="characters" placeholder="Код" style="flex:1;min-width:0;padding:.6rem .8rem;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--card);color:var(--fg)"><button class="btn" id="btnCode" style="width:auto;margin:0">Активировать</button></div></details>'+
     '<div class="msg" id="payMsg" aria-live="polite"></div>'+
@@ -605,7 +603,7 @@ function showPaywall(){
     if(IN_APP){location.href='https://zubrilab.ru/app/pay.html#'+new URLSearchParams({plan:fn===payLife?'life':fn===paySub?'sub':'trial',id:e});return}
     busy(true);try{await fn(e);await after(e)}catch(err){if(err.message==='widget')pm('Не удалось открыть форму оплаты. Проверь интернет и попробуй ещё раз.');else await after(e,3,'Оплата не прошла или была отменена. Если деньги списались — нажми «Я уже оплатил».')}finally{busy(false)}};
   $('btnPaid').onclick=async()=>{busy(true);try{await after(getEmail(),3)}finally{busy(false)}};
-  $('btnTrial').onclick=()=>run(expired?paySub:payTrial);
+  $('btnTrial').onclick=()=>run(paySub);
   $('btnLife').onclick=()=>run(payLife);
   $('btnCode').onclick=async()=>{const c=$('codeIn').value.trim();if(!c)return;busy(true);try{const r=await fetch(API+'/api/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:c})});const j=await r.json();if(j.active){ZT('code');saveAccess({plan:j.plan,until:j.until,token:j.token,exp:j.until});pm('Готово! Доступ открыт.',true);renderTrial();setTimeout(newSession,1500)}else pm('Код не подошёл.')}catch(e){pm('Нет связи с сервером. Попробуй ещё раз.')}finally{busy(false)}};
   let rsCh=null;
@@ -621,7 +619,7 @@ if(accessActive())ZT('open_'+access().plan);
 function newSession(){
   renderTrial();
   if(needPaywall()){showPaywall();return}
-  SESSION=accessActive()?100:40;
+  SESSION=accessActive()?100:20;
   setTimeout(()=>{prefetchAudio()},800);
   plan=pickWords();
   pos=0;lastWord=-1;planned=plan.reduce((s,it)=>s+it.left,0);
