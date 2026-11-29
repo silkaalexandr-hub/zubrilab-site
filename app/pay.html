@@ -58,7 +58,7 @@ async function pay(){
         $('t').textContent='Готово! 7 дней бесплатно';$('m').textContent='1 ₽ мы не списываем — блокировка на карте снимется автоматически. Первое списание 199 ₽ — '+d+', отменить можно в любой момент до этой даты.';
         $('back').textContent='Вернуться в приложение';setTimeout(()=>back('paid'),9000);return}
       $('t').textContent='Оплата прошла!';$('m').textContent=plan==='life'?'Доступ навсегда открыт. Возвращаемся в приложение…':'Возвращаемся в приложение…';setTimeout(()=>back('paid'),1500)},
-    onFail:()=>{ZT('pay_fail_'+plan);$('t').textContent='Оплата не завершена';$('m').textContent='Можно попробовать ещё раз или вернуться в приложение.';$('again').hidden=false}
+    onFail:(r)=>{ZT('pay_fail_'+plan);const w=String(r||'').toLowerCase();ZT('pf_'+plan.slice(0,1)+'_'+(/cancel|отмен|закры/.test(w)?'cancel':/3ds|secure|authenticat/.test(w)?'3ds':/insufficient|недостат/.test(w)?'money':/decline|отклон|reject/.test(w)?'decline':w?(w.replace(/[^a-z]/g,'').slice(0,10)||'other'):'empty'));$('t').textContent='Оплата не завершена';$('m').textContent='Можно попробовать ещё раз или вернуться в приложение.';$('again').hidden=false}
   });
 }
 $('again').onclick=pay;
