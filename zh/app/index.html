@@ -167,6 +167,15 @@ body{margin:0;background:var(--bg)}
 .testnote{font-size:.8rem;color:var(--mustard-ink);background:var(--mustard-soft);border-radius:10px;padding:8px 10px}
 .foot{text-align:center;font-size:.8rem;color:var(--muted)} .foot a{color:var(--muted)}
 #listBox{display:none}
+/* компактно: экран покупки без лишнего, статистика в одну строку */
+body.pw .stages,body.pw #levels,body.pw #today,body.pw .panelcard,body.pw #btnSound,body.pw .wrap>details,body.pw #answerArea,body.pw #verdict{display:none!important}
+.pay{gap:10px}
+.pay details{border:0!important;background:none!important;padding:0!important;margin:0!important;border-radius:0!important}
+.pay summary{font-weight:500!important;color:var(--muted);font-size:.85rem}
+.pay details[open] summary{margin-bottom:6px}
+.pay #btnPaid{border:0;background:none;text-decoration:underline;color:var(--muted);padding:2px 4px!important;font-weight:500}
+.pay .msg:empty{display:none}
+@media (max-width:420px){.stages{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px}.stg{padding:6px 6px!important}.stg span{font-size:.56rem!important;letter-spacing:0!important;white-space:normal!important;line-height:1.15}.stg b{font-size:1rem}.today{padding:6px 10px!important;font-size:.8rem!important;gap:2px 10px!important}#btnSound{padding:6px 12px;font-size:.85rem}}
 </style>
 <style>
 #introEn{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif!important;font-size:clamp(2.6rem,12vw,3.6rem)!important;letter-spacing:.04em}
@@ -575,6 +584,7 @@ async function paySub(email){
 }
 const PRELAUNCH=false;
 function showPaywall(){
+  document.body.classList.add('pw');
   if(PRELAUNCH){
     $('mode').textContent='Демо-урок пройден';$('mode').className='mode rev';
     $('cardNum').textContent='';$('wordCount').textContent='';$('pips').innerHTML='';$('sbar').style.width='100%';
@@ -597,7 +607,7 @@ function showPaywall(){
     '<details style="text-align:center;font-size:.85rem;margin:.4rem 0"><summary style="cursor:pointer;color:var(--muted)">Есть код доступа?</summary><div style="display:flex;gap:.5rem;margin-top:.5rem"><input id="codeIn" autocomplete="off" autocapitalize="characters" placeholder="Код" style="flex:1;min-width:0;padding:.6rem .8rem;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--card);color:var(--fg)"><button class="btn" id="btnCode" style="width:auto;margin:0">Активировать</button></div></details>'+
     '<div class="msg" id="payMsg" aria-live="polite"></div>'+
     '<p style="text-align:center;margin:.3rem 0"><button class="btn" id="btnPaid" style="width:auto;font-size:.85rem;padding:.5rem 1rem">Я уже оплатил — проверить</button></p>'+
-    '<p style="font-size:.8rem;text-align:center">Оплата через CloudPayments. Оформляя подписку, ты принимаешь <a href="/oferta.html">условия оферты</a>.</p></div>';
+    '<p style="font-size:.8rem;text-align:center">Оплата через CloudPayments. Оплачивая, ты принимаешь <a href="/oferta.html">условия оферты</a>.</p></div>';
   const pm=(t,ok)=>{$('payMsg').textContent=t;$('payMsg').className='msg '+(ok?'ok':'err')};
   const getEmail=()=>deviceId();
   const busy=b=>{['btnTrial','btnLife','btnCode','btnRs','btnPaid'].forEach(id=>{const x=$(id);if(x)x.disabled=b})};
@@ -622,6 +632,7 @@ function showPaywall(){
 if(accessActive())ZT('open_'+access().plan);
 function newSession(){
   renderTrial();
+  document.body.classList.remove('pw');
   if(needPaywall()){showPaywall();return}
   SESSION=accessActive()?100:20;
   setTimeout(()=>{prefetchAudio()},800);
