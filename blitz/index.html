@@ -89,6 +89,9 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .yn button:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
 .yn .n{background:var(--no)} .yn .y{background:var(--yes)}
 .yn span{font-size:1.6rem;line-height:1}
+.hintb{align-self:center;height:40px;padding:0 16px;border-radius:20px;border:3px solid var(--ink);background:var(--white);font-weight:800;font-size:.9rem;box-shadow:0 3px 0 var(--ink)}
+.hintb:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.btn:disabled{opacity:.55;box-shadow:none;transform:none}
 .swipehint{text-align:center;font-size:.85rem;font-weight:600;color:var(--ink-soft);margin:0}
 
 /* ---------- итог ---------- */
@@ -140,9 +143,35 @@ let cur=null, voice=null;
 function pickVoice(){if(!('speechSynthesis' in window))return;const v=speechSynthesis.getVoices().filter(x=>/^en[-_]US/i.test(x.lang));voice=v.find(x=>/natural|google|samantha|premium|enhanced/i.test(x.name))||v[0]||null}
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 function tts(t){if(!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';if(voice)u.voice=voice;u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
-function speak(t){if(!sound)return;try{if(cur)cur.pause()}catch(e){}
+function speak(t){if(!sound||adPause)return;try{if(cur)cur.pause()}catch(e){}
   let fell=false;const fb=()=>{if(!fell){fell=true;tts(t)}};
   try{const a=new Audio(AUDIO+slug(t)+'.mp3');cur=a;a.onerror=fb;const p=a.play();if(p&&p.catch)p.catch(fb)}catch(e){fb()}}
+
+/* реклама Яндекса (только в приложении из RuStore; мост ZAds — android/app/src/blitz/.../Ads.java) */
+const ADS=IN_APP&&window.ZAds?window.ZAds:null;
+let adPause=false, rwReady=false, rwCb=null, isCb=null;
+try{rwReady=!!(ADS&&ADS.rewardedReady())}catch(e){}
+window.zadsOpen=()=>{adPause=true;try{if(cur)cur.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}};   // звук — на паузу
+window.zadsClose=()=>{adPause=false};
+window.zadsState=r=>{rwReady=!!r;adButtons()};
+window.zadsRewardDone=(place,ok)=>{const f=rwCb;rwCb=null;if(f)f(!!ok)};
+window.zadsInterstitialDone=()=>{const f=isCb;isCb=null;if(f)f()};
+function adBanner(v){try{if(ADS)ADS.banner(!!v)}catch(e){}}
+/* межстраничная — только при уходе с итогов; если рекламы нет, сразу дальше */
+function afterAd(fn){
+  if(!ADS){fn();return}
+  isCb=fn;try{ADS.interstitial()}catch(e){isCb=null;fn();return}
+  setTimeout(()=>{if(isCb&&!adPause){const f=isCb;isCb=null;f()}},1500);
+}
+/* с вознаграждением — только по нажатию игрока; cb(true) лишь если реклама досмотрена */
+function rewardedAd(place,cb){
+  if(!ADS||!rwReady){cb(false);return}
+  rwCb=cb;try{ADS.showRewarded(place)}catch(e){rwCb=null;cb(false)}
+}
+function adButtons(){
+  const h=$('#hint');if(h)h.hidden=!(rwReady&&G&&!G.lock&&G.hintAt!==G.pos);
+  const b=$('#second');if(b){b.disabled=!rwReady;b.textContent=rwReady?'▶ Второй шанс':'Реклама недоступна'}
+}
 
 /* «Зубрила» — основное приложение: открыть, если установлено, иначе страница в RuStore */
 const ZUB_STORE='https://www.rustore.ru/catalog/app/ru.zubrilab.app';
@@ -170,6 +199,7 @@ function mapView(){
     <div class="row"><button class="btn main" id="go">▶ Уровень ${Math.min(open,LEVELS-1)+1}</button><button class="btn" id="snd">${sound?'🔊 Звук вкл':'🔇 Звук выкл'}</button></div>
     ${zubCard('Хочешь выучить всерьёз?','«Зубрила» — тренажёр: вписываешь слова и повторяешь через неделю, месяц. Слова остаются навсегда.',IN_APP?'Скачать Зубрилу':'Открыть Зубрилу')}
     ${IN_APP?'':'<p class="maphint fam"><a href="/">Учи английский</a> · <a href="/zh/">Учи китайский</a></p>'}`;
+  adBanner(true);
   $('#zub').onclick=openZubrila;
   document.querySelectorAll('.lvl:not(:disabled)').forEach(b=>b.onclick=()=>play(+b.dataset.l));
   $('#go').onclick=()=>play(Math.min(open,LEVELS-1));
@@ -193,17 +223,35 @@ function deck(l){
 }
 function play(l){
   ZT('play');if(l>=2)ZT('play_l3');if(l>=9)ZT('play_l10');
-  G={l,cards:deck(l),pos:0,lives:3,combo:0,score:0,miss:new Set(),res:[],t0:0,timer:null,lock:false};
+  G={l,cards:deck(l),pos:0,lives:3,combo:0,score:0,miss:new Set(),res:[],t0:0,timer:null,lock:false,second:false,hintAt:-1};
+  playView();
+}
+function playView(){
+  adBanner(false);   // во время раунда с таймером баннера нет
   $('#app').innerHTML=`
     <div class="hud"><button class="back" id="back" aria-label="К уровням">✕</button><span class="hearts" id="hearts"></span><span class="combo" id="combo"></span></div>
     <div class="dots" id="dots">${G.cards.map(()=>'<i></i>').join('')}</div>
+    ${ADS?'<button class="hintb" id="hint" hidden>💡 Подсказка за рекламу</button>':''}
     <div class="stage"><div class="pop" id="pop"></div><div class="card" id="card"></div><div class="fb" id="fb"></div></div>
     <div class="yn"><button class="n" id="no"><span>✗</span>Нет</button><button class="y" id="yes"><span>✓</span>Да</button></div>
     <p class="swipehint">Можно смахивать карточку: вправо — да, влево — нет</p>`;
   $('#back').onclick=()=>{clearTimer();mapView()};
   $('#yes').onclick=()=>answer(true);$('#no').onclick=()=>answer(false);
   swipe($('#card'));
+  if($('#hint'))$('#hint').onclick=hint;
   show();
+}
+/* подсказка: таймер на паузе, после досмотренной рекламы — верный перевод слова */
+function hint(){
+  if(!G||G.lock)return;
+  const pos=G.pos, w=WORDS[G.cards[pos].i];
+  clearTimer();G.lock=true;adButtons();
+  rewardedAd('hint',ok=>{
+    if(!G||G.pos!==pos)return;
+    G.lock=false;
+    if(ok){G.hintAt=pos;$('#fb').innerHTML=`<span class="ok">Подсказка: ${esc(w[0])} — это «${esc(w[1])}»</span>`}
+    G.t0=performance.now();startTimer();adButtons();
+  });
 }
 function hud(){
   $('#hearts').innerHTML=[0,1,2].map(k=>`<span class="${k<G.lives?'':'off'}">❤️</span>`).join('');
@@ -218,7 +266,7 @@ function show(){
   el.innerHTML=`<span class="stamp y">ДА</span><span class="stamp n">НЕТ</span><span class="q">Это правильный перевод?</span><div class="en">${esc(w[0])}</div><button class="say" id="say">🔊 Послушать</button><div class="ru"><p style="margin:0;white-space:nowrap"><span>${esc(c.ru)}</span><span class="eq" aria-hidden="true">?</span></p></div><div class="timer"><i id="tb"></i></div>`;
   $('#say').onclick=e=>{e.stopPropagation();speak(w[0])};
   $('#fb').innerHTML='';hud();fit();speak(w[0]);
-  G.lock=false;G.t0=performance.now();startTimer();
+  G.lock=false;G.t0=performance.now();startTimer();adButtons();
 }
 function fit(){
   const en=document.querySelector('.card .en'), ru=document.querySelector('.card .ru'), p=ru&&ru.firstElementChild;
@@ -235,7 +283,7 @@ function startTimer(){
 }
 function clearTimer(){if(G&&G.timer)cancelAnimationFrame(G.timer)}
 function answer(v){
-  if(!G||G.lock)return;G.lock=true;clearTimer();
+  if(!G||G.lock)return;G.lock=true;clearTimer();if($('#hint'))$('#hint').hidden=true;
   const c=G.cards[G.pos], w=WORDS[c.i], right=v===c.truth, el=$('#card');
   G.res.push(right);
   if(right){
@@ -270,14 +318,22 @@ function finish(){
       <h2>${won?(s===3?'Без единой ошибки!':s===2?'Отлично!':'Пройдено!'):'Три ошибки — попробуй ещё раз'}</h2>
       <div class="stars">${[0,1,2].map(k=>`<span class="${k<s?'':'off'}">⭐</span>`).join('')}</div>
       <div class="score">${G.score.toLocaleString('ru-RU')}<small>очков</small></div>
+      ${!won&&ADS&&!G.second?'<button class="btn main" id="second" style="width:100%">▶ Второй шанс</button><p class="demo">Посмотри рекламу до конца — и продолжай уровень с одной жизнью</p>':''}
       <div class="wl">${ids.map(i=>`<div class="${G.miss.has(i)?'miss':''}"><b>${esc(WORDS[i][0])}</b><span>${esc(WORDS[i][1])}</span></div>`).join('')}</div>
       ${G.miss.size?zubCard('Доучи эти слова!','В «Зубриле» слово повторяется, пока не запомнится: сегодня, через неделю и через месяц.','Учить в Зубриле'):''}
       <div class="row"><button class="btn" id="again">Ещё раз</button><button class="btn main" id="next">${won&&l+1<LEVELS?'Дальше →':'К уровням'}</button></div>
     </div>`;
-  $('#again').onclick=()=>play(l);
+  const saved=G;
+  try{if(ADS&&!saved.second)ADS.roundFinished()}catch(e){}
+  adBanner(true);
+  $('#again').onclick=()=>afterAd(()=>play(l));
   if($('#zub'))$('#zub').onclick=openZubrila;
-  $('#next').onclick=()=>won&&l+1<LEVELS?play(l+1):mapView();
-  G=null;
+  $('#next').onclick=()=>afterAd(()=>won&&l+1<LEVELS?play(l+1):mapView());
+  if($('#second'))$('#second').onclick=()=>rewardedAd('second_chance',ok=>{
+    if(!ok)return;                                   // закрыл раньше — награды нет
+    G=saved;G.lives=1;G.second=true;G.lock=false;G.hintAt=-1;playView();
+  });
+  G=null;adButtons();
 }
 mapView();
 </script>
