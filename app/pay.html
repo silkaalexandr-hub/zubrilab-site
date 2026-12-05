@@ -27,7 +27,7 @@ const CP_PUBLIC_ID='pk_7f712dd7d48796ce7d6c9a655dd57';
 const PRICE_SUB=199, PRICE_LIFE=490;
 const BACK='https://appassets.androidplatform.net/app/index.html';
 const q=new URLSearchParams(location.hash.slice(1));
-const id=q.get('id')||'', plan=q.get('plan')||'trial';
+const id=q.get('id')||'', plan=q.get('plan')||'life';
 /* китайская версия: номер устройства z_…, своё название в чеке */
 const NAME=/^z_/.test(id)?'Зубрила · китайский':/^e_/.test(id)?'Билеты по электробезопасности':'Зубрила';
 const $=x=>document.getElementById(x);

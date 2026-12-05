@@ -595,7 +595,7 @@ function showPaywall(){
     '<h2 style="margin-bottom:.4rem">'+(expired?n+' слов уже в работе — не бросай их':'Открой все 5000 слов')+'</h2>'+
     '<p style="margin:.2rem 0 .9rem">'+(expired?'Прогресс сохранён. Продли доступ и продолжай с того же места.':'Научный метод запоминания: слово возвращается через 7, 14, 28 дней — и не забывается.')+'</p>'+
     '<button class="btn primary" id="btnLife" style="display:block;width:100%;margin:.2rem 0 .2rem;padding:1rem 1rem;font-size:1.1rem"><b style="font-size:1.2em;letter-spacing:.02em">ВСЕГО 490&nbsp;₽</b> — навсегда<br><small style="font-weight:400;opacity:.85">один платёж, без подписки</small></button>'+
-    '<p style="text-align:center;margin:.55rem 0 .7rem"><button class="btn" id="btnTrial" style="width:auto;font-size:.85rem;padding:.45rem .9rem">или подписка 199&nbsp;₽ в&nbsp;месяц</button></p>'+
+    '<p style="text-align:center;margin:.55rem 0 .7rem;font-size:.85rem;color:var(--muted)">Оплата картой или через СБП</p>'+
     '<details id="restoreBox" style="text-align:center;font-size:.85rem;margin:.6rem 0"><summary style="cursor:pointer;font-weight:600">Уже покупали? Восстановить доступ</summary><p style="margin:.5rem 0" id="rsHint">Введите почту, которую указывали при покупке, — пришлём код.</p><div style="display:flex;flex-direction:column;gap:.5rem"><input id="rsIn" type="email" inputmode="email" autocomplete="email" placeholder="Ваша почта" style="flex:1;min-width:0;padding:.6rem .8rem;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--card);color:var(--fg)"><button class="btn" id="btnRs" style="width:100%;margin:0">Получить код</button></div></details>'+
     '<details style="text-align:center;font-size:.85rem;margin:.4rem 0"><summary style="cursor:pointer;color:var(--muted)">Есть код доступа?</summary><div style="display:flex;gap:.5rem;margin-top:.5rem"><input id="codeIn" autocomplete="off" autocapitalize="characters" placeholder="Код" style="flex:1;min-width:0;padding:.6rem .8rem;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--card);color:var(--fg)"><button class="btn" id="btnCode" style="width:auto;margin:0">Активировать</button></div></details>'+
     '<div class="msg" id="payMsg" aria-live="polite"></div>'+
@@ -610,7 +610,6 @@ function showPaywall(){
     if(IN_APP){location.href='https://zubrilab.ru/app/pay.html#'+new URLSearchParams({plan:fn===payLife?'life':fn===paySub?'sub':'trial',id:e});return}
     busy(true);try{await fn(e);await after(e)}catch(err){if(err.message==='widget')pm('Не удалось открыть форму оплаты. Проверь интернет и попробуй ещё раз.');else await after(e,3,'Оплата не прошла или была отменена. Если деньги списались — нажми «Я уже оплатил».')}finally{busy(false)}};
   $('btnPaid').onclick=async()=>{busy(true);try{await after(getEmail(),3)}finally{busy(false)}};
-  $('btnTrial').onclick=()=>run(paySub);
   $('btnLife').onclick=()=>run(payLife);
   $('btnCode').onclick=async()=>{const c=$('codeIn').value.trim();if(!c)return;busy(true);try{const r=await fetch(API+'/api/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:c})});const j=await r.json();if(j.active){ZT('code');saveAccess({plan:j.plan,until:j.until,token:j.token,exp:j.until});pm('Готово! Доступ открыт.',true);renderTrial();setTimeout(newSession,1500)}else pm('Код не подошёл.')}catch(e){pm('Нет связи с сервером. Попробуй ещё раз.')}finally{busy(false)}};
   let rsCh=null;
@@ -620,7 +619,7 @@ function showPaywall(){
   $('btnRs').onclick=()=>rsCh?rsOk():rsSend();
   $('rsIn').onkeydown=ev=>{if(ev.key==='Enter')$('btnRs').click()};
   const h=location.hash;if(h==='#restore'){history.replaceState(null,'',location.pathname);$('restoreBox').open=true;setTimeout(()=>$('rsIn').focus(),50)}
-  else if(/^#buy/.test(h)){history.replaceState(null,'',location.pathname);setTimeout(()=>(h==='#buy-life'?$('btnLife'):$('btnTrial')).click(),50)}
+  else if(/^#buy/.test(h)){history.replaceState(null,'',location.pathname);setTimeout(()=>$('btnLife').click(),50)}
 }
 if(accessActive())ZT('open_'+access().plan);
 function newSession(){
