@@ -1160,12 +1160,13 @@ let curAudio=null;
 function slugW(t){return t.split(' (')[0].toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')}
 /* офлайн-озвучка на сайте: записи слов текущего подхода заранее кладём в постоянный кэш и играем из памяти */
 const AUD=new Map(), AUD_CACHE='zubrila-audio';
-function audSrc(text){const k=slugW(text);return AUD.get(k)||('audio/'+k+'.mp3')}
+const AUDB=location.pathname.indexOf('/app-next/')>=0?'../app/audio/':'audio/';
+function audSrc(text){const k=slugW(text);return AUD.get(k)||(AUDB+k+'.mp3')}
 async function prefetchAudio(){
   if(!('caches' in window)||location.hostname==='appassets.androidplatform.net')return;
   try{const c=await caches.open(AUD_CACHE);
     const keys=[...new Set(plan.map(it=>slugW(words[it.i][0])))].slice(0,150);
-    for(const k of keys){if(AUD.has(k))continue;const u='audio/'+k+'.mp3';let r=await c.match(u);
+    for(const k of keys){if(AUD.has(k))continue;const u=AUDB+k+'.mp3';let r=await c.match(u);
       if(!r){if(navigator.onLine===false)continue;try{r=await fetch(u);if(!r.ok)continue;await c.put(u,r.clone())}catch(e){continue}}
       AUD.set(k,URL.createObjectURL(await r.blob()))}
   }catch(e){}
