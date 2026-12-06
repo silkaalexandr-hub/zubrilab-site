@@ -187,7 +187,9 @@ body.zb2 .wrap{max-width:560px;gap:14px}
 body.zb2 .brand .mark{display:none}
 body.zb2 .brand img{width:44px;height:44px;border-radius:12px;border:3px solid #1F2A44;box-sizing:border-box;flex:none}
 body.zb2 .brand a{font-family:var(--disp);font-weight:800;font-size:1.15rem}
-body.zb2 .brand a small{color:#1F2A44!important;opacity:.75}
+body.zb2 .brand a small{color:#1F2A44!important;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.zb2 .brand a>span{min-width:0}
+body.zb2 .brand a{font-size:1.3rem}
 .zpill{display:inline-flex;align-items:center;gap:6px;background:#1F2A44;color:#FFC93C;border-radius:999px;padding:7px 12px;font-weight:700;font-size:.9rem;white-space:nowrap}
 .zpill svg{flex:none}
 .zpill[hidden]{display:none}
@@ -290,7 +292,7 @@ body.zb2.pw .stages,body.zb2.pw #levels,body.zb2.pw #today{display:none}
   
   <div class="zbar2" id="zbProgHead"><button class="zx" id="zbBack" aria-label="Назад"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F2A44" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="ttl">Мой прогресс</h2></div>
 <section class="head">
-    <div class="brand"><a href="/"><img src="bison.png" alt=""><span class="mark" aria-hidden="true">З</span><span>Зубрила · английский<small style="display:block;font-family:var(--f-body);font-weight:600;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mustard-ink)">научные способы обучения</small></span></a><span class="trial" id="trialPill" hidden></span><span class="zpill" id="zbStreak" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="#FFC93C" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3-1-5 0-8z"/></svg><span></span></span><button class="buyTop" id="buyTop" hidden>Купить 490&nbsp;₽</button></div>
+    <div class="brand"><a href="/"><img src="bison.png" alt=""><span class="mark" aria-hidden="true">З</span><span>Зубрила<small style="display:block;font-family:var(--f-body);font-weight:600;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mustard-ink)">английский · научный метод</small></span></a><span class="trial" id="trialPill" hidden></span><span class="zpill" id="zbStreak" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="#FFC93C" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3-1-5 0-8z"/></svg><span></span></span><button class="buyTop" id="buyTop" hidden>Купить 490&nbsp;₽</button></div>
     <div class="big"><strong id="learned">0</strong><span>выучено из <b id="totalWords">0</b></span></div>
     <div class="bar"><i class="l" id="barL"></i><i class="p" id="barP"></i></div>
   </section>
