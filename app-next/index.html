@@ -1280,6 +1280,8 @@ function zbGo(v){
 window.zBack=()=>{if(zbView!=='home'){zbGo('home');return true}return false};
 /* на главной и в прогрессе клавиши 1–4 и Enter не отвечают на скрытую карточку */
 window.addEventListener('keydown',e=>{if(zbView!=='lesson'&&!(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))&&/^(Digit|Numpad)?[1-9]$|^Enter$|^Space$/.test(e.code||e.key)){e.stopImmediatePropagation()}},true);
+/* тестовая копия: zubrilab.ru/app-next/#demo — пройти демо-урок заново */
+if(location.pathname.indexOf('/app-next/')>=0&&location.hash==='#demo'){LS.set('zb_demo_done','0');history.replaceState(null,'',location.pathname)}
 (function(){
   document.body.classList.add('zb2','v-home');
   $('zhRow').appendChild($('btnSound'));const bt=$('buyTop');if(bt){bt.textContent='Полная версия';$('zhRow').appendChild(bt)}
