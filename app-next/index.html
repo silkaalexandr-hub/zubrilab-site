@@ -710,7 +710,7 @@ async function paySub(email){
 }
 const PRELAUNCH=false;
 function showPaywall(){
-  document.body.classList.add('pw');
+  document.body.classList.add('pw');setTimeout(()=>{if(typeof zbHome==='function')zbHome()},0);
   if(PRELAUNCH){
     $('mode').textContent='Демо-урок пройден';$('mode').className='mode rev';
     $('cardNum').textContent='';$('wordCount').textContent='';$('pips').innerHTML='';$('sbar').style.width='100%';
