@@ -24,15 +24,17 @@ p{color:var(--muted);margin:8px 0}
 /* Страница оплаты для Android-приложения: форма CloudPayments работает только на zubrilab.ru,
    поэтому приложение открывает эту страницу, а после оплаты возвращает пользователя обратно. */
 const CP_PUBLIC_ID='pk_7f712dd7d48796ce7d6c9a655dd57';
-const PRICE_SUB=199, PRICE_LIFE=490;
+const PRICE_SUB=199;
 const BACK='https://appassets.androidplatform.net/app/index.html';
 const q=new URLSearchParams(location.hash.slice(1));
 const id=q.get('id')||'', plan=q.get('plan')||'life';
 /* китайская версия: номер устройства z_…, своё название в чеке */
-const NAME=/^z_/.test(id)?'Зубрила · китайский':/^e_/.test(id)?'Билеты по электробезопасности':'Зубрила';
+const NAME=/^z_/.test(id)?'Зубрила · китайский':/^e_/.test(id)?'Билеты по электробезопасности':/^c_/.test(id)?'Мой цикл':'Зубрила';
+/* «Мой цикл» (c_…) — полная версия за 290 ₽, остальные — 490 ₽ */
+const PRICE_LIFE=/^c_/.test(id)?290:490;
 const $=x=>document.getElementById(x);
 /* анонимная статистика шагов (без имён и почты): server/stats.js */
-const ZA=/^z_/.test(id)?'zh':/^e_/.test(id)?'elbez':'en';
+const ZA=/^z_/.test(id)?'zh':/^e_/.test(id)?'elbez':/^c_/.test(id)?'cycle':'en';
 function ZT(e){try{const b=JSON.stringify({a:ZA,e:e,u:id||'unknown_id',p:'apk'});if(navigator.sendBeacon&&navigator.sendBeacon('https://silkaalexandr-hub-zubrila-e726.twc1.net/api/ev',new Blob([b],{type:'text/plain'})))return;fetch('https://silkaalexandr-hub-zubrila-e726.twc1.net/api/ev',{method:'POST',body:b,keepalive:true,headers:{'Content-Type':'text/plain'}}).catch(()=>{})}catch(x){}}
 const back=s=>location.replace(BACK+(s?'#'+s:''));
 $('back').onclick=()=>back('paid');
@@ -40,7 +42,7 @@ function receipt(label,price){return{Items:[{label,price,quantity:1,amount:price
 function load(){return new Promise((ok,bad)=>{if(window.cp)return ok();const s=document.createElement('script');s.src='https://widget.cloudpayments.ru/bundles/cloudpayments.js';s.onload=ok;s.onerror=()=>bad(new Error('widget'));document.head.appendChild(s)})}
 function opts(){
   if(plan==='life')return['charge',{publicId:CP_PUBLIC_ID,description:NAME+': доступ навсегда',amount:PRICE_LIFE,currency:'RUB',invoiceId:'life:'+id,accountId:id,requireEmail:true,skin:'classic',
-    data:{CloudPayments:{CustomerReceipt:receipt((/^e_/.test(id)?'Полный доступ':'Доступ')+' к «'+NAME+'» навсегда',PRICE_LIFE)}}}];
+    data:{CloudPayments:{CustomerReceipt:receipt(/^c_/.test(id)?'Полная версия «Мой цикл» навсегда':(/^e_/.test(id)?'Полный доступ':'Доступ')+' к «'+NAME+'» навсегда',PRICE_LIFE)}}}];
   if(plan==='sub')return['charge',{publicId:CP_PUBLIC_ID,description:NAME+': подписка на месяц',amount:PRICE_SUB,currency:'RUB',accountId:id,requireEmail:true,skin:'classic',
     data:{CloudPayments:{CustomerReceipt:receipt('Подписка «'+NAME+'», 1 месяц',PRICE_SUB),recurrent:{interval:'Month',period:1,amount:PRICE_SUB,customerReceipt:receipt('Подписка «'+NAME+'», 1 месяц',PRICE_SUB)}}}}];
   const start=new Date(Date.now()+7*86400000).toISOString();
@@ -62,7 +64,7 @@ async function pay(){
   });
 }
 $('again').onclick=pay;
-if(!/^[dze]_[a-f0-9]{24}$/.test(id)){$('t').textContent='Ошибка ссылки';$('m').textContent='Вернитесь в приложение и нажмите кнопку оплаты ещё раз.'}
+if(!/^[dzec]_[a-f0-9]{24}$/.test(id)){$('t').textContent='Ошибка ссылки';$('m').textContent='Вернитесь в приложение и нажмите кнопку оплаты ещё раз.'}
 else pay();
 </script>
 </body></html>
