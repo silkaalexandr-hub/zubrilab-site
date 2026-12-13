@@ -1,0 +1,37 @@
+{
+  "_": "Настройки игры «Три плитки — спокойная головоломка». Игра забирает файл при запуске (кэш — 1 час). every — межстраничная реклама не чаще раза в N пройденных уровней; minSec — и не чаще раза в N секунд; noAdsFirst — первые N уровней после установки без рекламы; promoEvery — каждая N-я реклама заменяется экраном «Ещё игры» (0 — никогда). games — карточки «Ещё игры»: name, icon (https), url (страница в RuStore), text. w — вес показа карточки (больше — чаще сверху).",
+  "every": 3,
+  "minSec": 120,
+  "noAdsFirst": 5,
+  "promoEvery": 5,
+  "games": [
+    {
+      "name": "Сортировка: вода, гайки, шарики",
+      "icon": "https://zubrilab.ru/icons/sort-96.png",
+      "url": "https://www.rustore.ru/catalog/app/ru.zubrilab.sort",
+      "text": "Вода, гайки и шарики — спокойная сортировка без интернета.",
+      "w": 0
+    },
+    {
+      "name": "Мой цикл",
+      "icon": "https://zubrilab.ru/icons/cycle-96.png",
+      "url": "https://www.rustore.ru/catalog/app/ru.zubrilab.cycle",
+      "text": "Календарь месячных и овуляции. Данные только на телефоне.",
+      "w": 1
+    },
+    {
+      "name": "Зубрила Блиц",
+      "icon": "https://zubrilab.ru/icons/blitz-96.png",
+      "url": "https://www.rustore.ru/catalog/app/ru.zubrilab.blitz",
+      "text": "Угадай перевод английского слова за 6 секунд.",
+      "w": 1
+    },
+    {
+      "name": "Зубрила · 5000 английских слов",
+      "icon": "https://zubrilab.ru/icons/en-96.png",
+      "url": "https://www.rustore.ru/catalog/app/ru.zubrilab.app",
+      "text": "Главные английские слова по научному методу запоминания.",
+      "w": 1
+    }
+  ]
+}
