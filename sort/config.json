@@ -1,0 +1,12 @@
+{
+  "_": "Настройки игры «Сортировка: вода, гайки, шарики». Игра забирает файл при запуске (кэш — 1 час). every — межстраничная реклама не чаще раза в N пройденных уровней; minSec — и не чаще раза в N секунд; noAdsFirst — первые N уровней после установки без рекламы; promoEvery — каждая N-я реклама заменяется экраном «Ещё игры» (0 — никогда). games — карточки «Ещё игры»: name, icon (https), url (страница в RuStore), text.",
+  "every": 3,
+  "minSec": 120,
+  "noAdsFirst": 5,
+  "promoEvery": 5,
+  "games": [
+    {"name": "Мой цикл", "icon": "https://zubrilab.ru/icons/cycle-96.png", "url": "https://www.rustore.ru/catalog/app/ru.zubrilab.cycle", "text": "Календарь месячных и овуляции. Данные только на телефоне."},
+    {"name": "Зубрила Блиц", "icon": "https://zubrilab.ru/icons/blitz-96.png", "url": "https://www.rustore.ru/catalog/app/ru.zubrilab.blitz", "text": "Угадай перевод английского слова за 6 секунд."},
+    {"name": "Зубрила · 5000 английских слов", "icon": "https://zubrilab.ru/icons/en-96.png", "url": "https://www.rustore.ru/catalog/app/ru.zubrilab.app", "text": "Главные английские слова по научному методу запоминания."}
+  ]
+}
