@@ -5,8 +5,29 @@
   "noAdsFirst": 5,
   "promoEvery": 5,
   "games": [
-    {"name": "Мой цикл", "icon": "https://zubrilab.ru/icons/cycle-96.png", "url": "https://www.rustore.ru/catalog/app/ru.zubrilab.cycle", "text": "Календарь месячных и овуляции. Данные только на телефоне."},
-    {"name": "Зубрила Блиц", "icon": "https://zubrilab.ru/icons/blitz-96.png", "url": "https://www.rustore.ru/catalog/app/ru.zubrilab.blitz", "text": "Угадай перевод английского слова за 6 секунд."},
-    {"name": "Зубрила · 5000 английских слов", "icon": "https://zubrilab.ru/icons/en-96.png", "url": "https://www.rustore.ru/catalog/app/ru.zubrilab.app", "text": "Главные английские слова по научному методу запоминания."}
+    {
+      "name": "Три плитки — спокойная головоломка",
+      "icon": "https://zubrilab.ru/icons/tiles-96.png",
+      "url": "https://www.rustore.ru/catalog/app/ru.zubrilab.tiles",
+      "text": "Собирайте по три одинаковые плитки — спокойно и без спешки."
+    },
+    {
+      "name": "Мой цикл",
+      "icon": "https://zubrilab.ru/icons/cycle-96.png",
+      "url": "https://www.rustore.ru/catalog/app/ru.zubrilab.cycle",
+      "text": "Календарь месячных и овуляции. Данные только на телефоне."
+    },
+    {
+      "name": "Зубрила Блиц",
+      "icon": "https://zubrilab.ru/icons/blitz-96.png",
+      "url": "https://www.rustore.ru/catalog/app/ru.zubrilab.blitz",
+      "text": "Угадай перевод английского слова за 6 секунд."
+    },
+    {
+      "name": "Зубрила · 5000 английских слов",
+      "icon": "https://zubrilab.ru/icons/en-96.png",
+      "url": "https://www.rustore.ru/catalog/app/ru.zubrilab.app",
+      "text": "Главные английские слова по научному методу запоминания."
+    }
   ]
 }

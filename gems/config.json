@@ -11,14 +11,14 @@
       "icon": "https://zubrilab.ru/icons/tiles-96.png",
       "url": "https://www.rustore.ru/catalog/app/ru.zubrilab.tiles",
       "text": "Собирайте по три одинаковые плитки — спокойно и без спешки.",
-      "w": 0
+      "w": 1
     },
     {
       "name": "Сортировка: вода, гайки, шарики",
       "icon": "https://zubrilab.ru/icons/sort-96.png",
       "url": "https://www.rustore.ru/catalog/app/ru.zubrilab.sort",
       "text": "Вода, гайки и шарики — спокойная сортировка без интернета.",
-      "w": 0
+      "w": 1
     },
     {
       "name": "Мой цикл",
