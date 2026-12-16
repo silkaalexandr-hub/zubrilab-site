@@ -3,8 +3,26 @@
   "every": 3,
   "minSec": 120,
   "noAdsFirst": 5,
-  "promoEvery": 5,
+  "promoEvery": 3,
   "games": [
+    {
+      "name": "Зубрила · 5000 английских слов",
+      "icon": "https://zubrilab.ru/icons/en-96.png",
+      "url": "https://www.rustore.ru/catalog/app/ru.zubrilab.app",
+      "text": "Главные английские слова по научному методу запоминания."
+    },
+    {
+      "name": "Зубрила · китайский HSK 3.0",
+      "icon": "https://zubrilab.ru/icons/zh-96.png",
+      "url": "https://www.rustore.ru/catalog/app/ru.zubrilab.zh",
+      "text": "Слова HSK 1–6: иероглиф, пиньинь и озвучка. Первый урок бесплатно."
+    },
+    {
+      "name": "Сканворды КРУПНО",
+      "icon": "https://zubrilab.ru/icons/scanwords-96.png",
+      "url": "https://www.rustore.ru/catalog/app/ru.zubrilab.scanwords",
+      "text": "Классические сканворды с крупными буквами. Есть новогодние."
+    },
     {
       "name": "Три плитки — спокойная головоломка",
       "icon": "https://zubrilab.ru/icons/tiles-96.png",
@@ -22,12 +40,6 @@
       "icon": "https://zubrilab.ru/icons/blitz-96.png",
       "url": "https://www.rustore.ru/catalog/app/ru.zubrilab.blitz",
       "text": "Угадай перевод английского слова за 6 секунд."
-    },
-    {
-      "name": "Зубрила · 5000 английских слов",
-      "icon": "https://zubrilab.ru/icons/en-96.png",
-      "url": "https://www.rustore.ru/catalog/app/ru.zubrilab.app",
-      "text": "Главные английские слова по научному методу запоминания."
     }
   ]
 }
