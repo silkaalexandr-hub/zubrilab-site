@@ -3,3 +3,5 @@ Allow: /
 Disallow: /app/pay.html
 
 Sitemap: https://zubrilab.ru/sitemap.xml
+Sitemap: https://zubrilab.ru/sitemap-slova.xml
+Sitemap: https://zubrilab.ru/sitemap-hsk.xml
