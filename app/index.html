@@ -656,7 +656,8 @@ const RATE=(()=>{const K='zr_rate';const g=()=>{try{return JSON.parse(localStora
 /* ---------- доступ: демо-урок → 7 дней с привязкой карты (CloudPayments) → подписка / навсегда ---------- */
 const API='https://silkaalexandr-hub-zubrila-e726.twc1.net';
 const CP_PUBLIC_ID='pk_7f712dd7d48796ce7d6c9a655dd57';
-const PRICE_SUB=199, PRICE_LIFE=490;
+const SALE=(t=>t>=Date.parse('2026-12-29T00:00:00+03:00')&&t<Date.parse('2027-02-01T00:00:00+03:00'))(Date.now()); /* новогодняя скидка: как акция ny2027 в RuStore */
+const PRICE_SUB=199, PRICE_LIFE=SALE?390:490;
 function access(){try{return JSON.parse(LS.get('zb_access')||'{}')||{}}catch(e){return{}}}
 function saveAccess(a){LS.set('zb_access',JSON.stringify(a))}
 function deviceId(){let d=LS.get('zb_id');if(!d){d='d_'+Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');LS.set('zb_id',d)}return d}
@@ -674,7 +675,7 @@ async function checkAccess(email){
 }
 /* тихое обновление доступа при запуске; без сети доступ сохраняется до 7 дней */
 window.addEventListener('hashchange',()=>{if(/^#(buy|restore)/.test(location.hash)&&!accessActive())showPaywall()});
-(function(){const b=$('buyTop');if(!b)return;const u=()=>{b.hidden=accessActive()};u();setInterval(u,3000);b.onclick=()=>{if(typeof ZT==='function')ZT('buy_top');showPaywall();setTimeout(()=>{const l=$('btnLife');if(l)l.click()},60)}})();
+(function(){const b=$('buyTop');if(!b)return;if(SALE)b.innerHTML='Купить 390&nbsp;₽ <s style="opacity:.7">490</s>';const u=()=>{b.hidden=accessActive()};u();setInterval(u,3000);b.onclick=()=>{if(typeof ZT==='function')ZT('buy_top');showPaywall();setTimeout(()=>{const l=$('btnLife');if(l)l.click()},60)}})();
 (function(){const a=access();if(a.plan==='life'||(a.plan==='code'&&accessActive())||navigator.onLine===false)return;const was=accessActive();checkAccess(a.email||deviceId()).then(j=>{renderTrial();if(j.active&&!was)location.reload()}).catch(()=>{})})();
 /* возврат из оплаты (Android-приложение): ждём подтверждения и открываем доступ */
 (function(){if(location.hash!=='#paid')return;history.replaceState(null,'',location.pathname);const id=deviceId();let n=0;
@@ -739,7 +740,7 @@ function showPaywall(){
   $('stage').innerHTML='<div class="pay">'+
     '<h2 style="margin-bottom:.4rem">'+(expired?n+' слов уже в работе — не бросай их':'Открой все 5000 слов')+'</h2>'+
     '<p style="margin:.2rem 0 .9rem">'+(expired?'Прогресс сохранён. Продли доступ и продолжай с того же места.':'Научный метод запоминания: слово возвращается через 7, 14, 28 дней — и не забывается.')+'</p>'+
-    '<button class="btn primary" id="btnLife" style="display:block;width:100%;margin:.2rem 0 .2rem;padding:1rem 1rem;font-size:1.1rem"><b style="font-size:1.2em;letter-spacing:.02em">ВСЕГО 490&nbsp;₽</b> — навсегда<br><small style="font-weight:400;opacity:.85">один платёж, без подписки</small></button>'+
+    '<button class="btn primary" id="btnLife" style="display:block;width:100%;margin:.2rem 0 .2rem;padding:1rem 1rem;font-size:1.1rem">'+(SALE?'<b style="font-size:1.2em;letter-spacing:.02em">ВСЕГО 390&nbsp;₽</b> <s style="opacity:.7">490&nbsp;₽</s> — навсегда<br><small style="font-weight:400;opacity:.85">новогодняя скидка до 31 января · без подписки</small>':'<b style="font-size:1.2em;letter-spacing:.02em">ВСЕГО 490&nbsp;₽</b> — навсегда<br><small style="font-weight:400;opacity:.85">один платёж, без подписки</small>')+'</button>'+
     '<p style="text-align:center;margin:.55rem 0 .7rem;font-size:.85rem;color:var(--muted)">Оплата картой или через СБП</p>'+
     '<details id="restoreBox" style="text-align:center;font-size:.85rem;margin:.6rem 0"><summary style="cursor:pointer;font-weight:600">Уже покупали? Восстановить доступ</summary><p style="margin:.5rem 0" id="rsHint">Введите почту, которую указывали при покупке, — пришлём код.</p><div style="display:flex;flex-direction:column;gap:.5rem"><input id="rsIn" type="email" inputmode="email" autocomplete="email" placeholder="Ваша почта" style="flex:1;min-width:0;padding:.6rem .8rem;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--card);color:var(--fg)"><button class="btn" id="btnRs" style="width:100%;margin:0">Получить код</button></div></details>'+
     '<details style="text-align:center;font-size:.85rem;margin:.4rem 0"><summary style="cursor:pointer;color:var(--muted)">Есть код доступа?</summary><div style="display:flex;gap:.5rem;margin-top:.5rem"><input id="codeIn" autocomplete="off" autocapitalize="characters" placeholder="Код" style="flex:1;min-width:0;padding:.6rem .8rem;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--card);color:var(--fg)"><button class="btn" id="btnCode" style="width:auto;margin:0">Активировать</button></div></details>'+

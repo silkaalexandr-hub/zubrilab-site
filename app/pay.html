@@ -31,7 +31,9 @@ const id=q.get('id')||'', plan=q.get('plan')||'life';
 /* китайская версия: номер устройства z_…, своё название в чеке */
 const NAME=/^z_/.test(id)?'Зубрила · китайский':/^e_/.test(id)?'Билеты по электробезопасности':/^c_/.test(id)?'Мой цикл':'Зубрила';
 /* «Мой цикл» (c_…) — полная версия за 290 ₽, остальные — 490 ₽ */
-const PRICE_LIFE=/^c_/.test(id)?290:490;
+const SALE=(t=>t>=Date.parse('2026-12-29T00:00:00+03:00')&&t<Date.parse('2027-02-01T00:00:00+03:00'))(Date.now()); /* новогодняя скидка: как акция ny2027 в RuStore */
+/* скидка только для «Зубрилы» (d_, z_) — у них акция в RuStore */
+const PRICE_LIFE=/^c_/.test(id)?290:(SALE&&/^[dz]_/.test(id))?390:490;
 const $=x=>document.getElementById(x);
 /* анонимная статистика шагов (без имён и почты): server/stats.js */
 const ZA=/^z_/.test(id)?'zh':/^e_/.test(id)?'elbez':/^c_/.test(id)?'cycle':'en';

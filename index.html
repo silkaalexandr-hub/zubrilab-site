@@ -192,5 +192,9 @@ footer .row{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwe
     </div>
   </footer>
 </div>
+<script>/* новогодняя скидка 29.12.2026–31.01.2027 (МСК), как акция ny2027 в RuStore */
+(function(){var t=Date.now();if(t<Date.parse('2026-12-29T00:00:00+03:00')||t>=Date.parse('2027-02-01T00:00:00+03:00'))return;
+document.querySelectorAll('.plan .sum').forEach(function(e){if(e.textContent.trim()==='490 ₽')e.innerHTML='390 ₽ <s style="opacity:.6;font-size:.7em">490 ₽</s>'});
+document.querySelectorAll('.soon').forEach(function(e){e.innerHTML=e.innerHTML.replace('навсегда за 490 ₽.','навсегда за 390 ₽ вместо 490 ₽ — новогодняя скидка до 31 января.')})})();</script>
 </body>
 </html>
