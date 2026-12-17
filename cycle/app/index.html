@@ -462,6 +462,7 @@ function num(v,lo,hi){v=parseFloat(String(v).replace(',','.'));return isFinite(v
 $('daySave').onclick=()=>{const t=num($('dTemp').value,34,43),w=num($('dWeight').value,25,300),no=$('dNote').value.trim();
   if(t)dayD.temp=t;else delete dayD.temp;if(w)dayD.w=w;else delete dayD.w;if(no)dayD.note=no;else delete dayD.note;
   const key=ds(dayN);if(Object.keys(dayD).length)S.days[key]=dayD;else delete S.days[key];
+  try{const zc=+(LS.get('zr_c')||0)+1;LS.set('zr_c',String(zc));if(zc===3||zc===10||zc===25)setTimeout(RATE,1500)}catch(e){}
   // отмечены выделения крови, а месячных в этот день нет — начинаем их
   if(+dayD.flow>=2&&!inPeriod(dayN)){const prev=inPeriod(dayN-1);if(prev)prev.l=dayN-dn(prev.s)+1;else startPeriod(dayN)}
   save();closeDay();refresh();ZT('cycle_marked');
@@ -664,6 +665,8 @@ $('btnRs').onclick=async()=>{const i=$('rsIn');
 
 /* анонимная воронка (без данных о цикле): server/stats.js */
 function ZT(e){try{const b=JSON.stringify({a:'cycle',e,u:LS.get('id')||'anon',p:IN_APP?'apk':'web'});if(navigator.sendBeacon)navigator.sendBeacon(API+'/api/ev',new Blob([b],{type:'text/plain'}))}catch(x){}}
+/* оценка в RuStore (SDK «Оценки и отзывы», android ZReview): после 3-й, 10-й и 25-й записи дня */
+const RATE=(()=>{const K='zr_rate';const g=()=>{try{return JSON.parse(localStorage.getItem(K)||'{}')}catch(e){return {}}};const s=o=>{try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}};window.zRV=function(r){const w=String(r&&r.why||'');const t=g();const e=r&&r.ok?'rate_shown':/Exists/.test(w)?'rate_exists':/Limit/.test(w)?'rate_limit':/NotInstalled|Outdated/.test(w)?'rate_norustore':/Unauthorized/.test(w)?'rate_noauth':'rate_fail';if(r&&r.ok||/Exists/.test(w)){t.done=1;s(t)}if(typeof ZT==='function')ZT(e)};return function(){if(!window.ZReview)return;const st=g();if(st.done||(st.n||0)>=3)return;st.n=(st.n||0)+1;s(st);if(typeof ZT==='function')ZT('rate_ask');try{ZReview.ask()}catch(e){}}})();
 
 /* ---------- общее ---------- */
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{$(b.dataset.close).hidden=true});
