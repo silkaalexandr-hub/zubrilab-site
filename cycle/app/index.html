@@ -284,7 +284,7 @@ summary{font-weight:700;cursor:pointer;min-height:32px;display:flex;align-items:
   <ul class="feat" id="payFeat"></ul>
   <div class="price"><b><span class="pr"></span> ₽ — на год</b><span class="muted">один платёж, без автопродления</span></div>
   <button class="btn rose wide" id="payBuy">Купить</button>
-  <p class="muted small" style="margin:0;text-align:center">Оплата картой или через СБП в защищённой форме CloudPayments. Оплачивая, вы принимаете <a href="https://zubrilab.ru/oferta.html" target="_blank" rel="noopener" class="link" style="padding:0">условия оферты</a>.</p>
+  <p class="muted small" style="margin:0;text-align:center"><span id="payHow">Оплата картой или через СБП в защищённой форме CloudPayments.</span> Оплачивая, вы принимаете <a href="https://zubrilab.ru/oferta.html" target="_blank" rel="noopener" class="link" style="padding:0">условия оферты</a>.</p>
   <details><summary>Уже покупали? Восстановить</summary>
     <div class="sec" style="margin-top:8px"><input id="rsIn" type="email" autocomplete="email" placeholder="Почта из чека" style="border:2px solid var(--line);border-radius:14px;padding:12px;min-height:48px">
     <p class="muted small" id="rsHint" style="margin:0">Пришлём код на почту, которую указывали при оплате.</p>
@@ -609,6 +609,17 @@ const CP_PUBLIC_ID='pk_7f712dd7d48796ce7d6c9a655dd57';
 function access(){try{return JSON.parse(LS.get('access')||'{}')||{}}catch(e){return{}}}
 function saveAccess(a){LS.set('access',JSON.stringify(a))}
 function deviceId(){let d=LS.get('id');if(!d){d='c_'+Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');LS.set('id',d)}return d}
+/* Оплата через RuStore (в приложении из RuStore): разовый товар cycle_year — 365 дней с даты оплаты, без автопродления.
+   Повторная покупка до окончания срока добавляет ещё 365 дней. Сайт по-прежнему платит через CloudPayments. */
+const RP=(()=>{const has=!!window.ZRPay,wait={};let av=null;
+  window.zRP=r=>{const f=wait[r.t];delete wait[r.t];if(f)f(r)};
+  const call=(t,arg)=>new Promise(ok=>{wait[t]=ok;try{arg===undefined?ZRPay[t]():ZRPay[t](arg)}catch(e){delete wait[t];ok({t,ok:false,why:'js'})}
+    setTimeout(()=>{if(wait[t]===ok){delete wait[t];ok({t,ok:false,why:'timeout'})}},t==='buy'?900000:15000)});
+  return{has,avail:()=>has?(av||(av=call('avail'))):Promise.resolve({ok:false}),times:id=>has?call('times',id):Promise.resolve({ok:false}),buy:id=>call('buy',id)}})();
+const RP_ID='cycle_year',YEAR=365*86400000;
+function yearUntil(ts){let u=0;(ts||[]).slice().sort((a,b)=>a-b).forEach(t=>{u=Math.max(u,t)+YEAR});return u}
+async function rsSync(){const r=await RP.times(RP_ID);if(!r.ok)return false;const u=yearUntil(r.v);const a=access();
+  if(u>Date.now()&&a.plan!=='life'&&!(a.exp&&a.exp>=u)){saveAccess({plan:'year',until:u,exp:u,src:'rustore'});return true}return u>Date.now()}
 function premium(){const a=access();if(!a.plan)return false;if(a.plan==='life')return true;return !!(a.exp&&Date.now()<a.exp)}
 async function jpost(p,b){const r=await fetch(API+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));j._ok=r.ok;return j}
 async function checkAccess(id){const j=await jpost('/api/check',{id});if(j.active)saveAccess({email:id,plan:j.plan,until:j.until,token:j.token,exp:expOf(j)});return j}
@@ -621,6 +632,13 @@ function openPay(src){ZT('paywall_shown_'+(src||''));
 let cpL=null;function loadCP(){if(window.cp)return Promise.resolve();if(cpL)return cpL;cpL=new Promise((ok,bad)=>{const s=document.createElement('script');s.src='https://widget.cloudpayments.ru/bundles/cloudpayments.js';s.onload=ok;s.onerror=()=>{cpL=null;bad(0)};document.head.appendChild(s)});return cpL}
 function receipt(label,price){return{Items:[{label,price,quantity:1,amount:price,vat:null,method:4,object:4}],taxationSystem:1,isBso:false,amounts:{electronic:price}}}
 $('payBuy').onclick=async()=>{const id=deviceId();ZT('checkout_started');
+  if(IN_APP&&(await RP.avail()).ok){ZT('rp_start');const b=$('payBuy');b.disabled=true;msg('payMsg','Открываю оплату RuStore…',1);
+    const r=await RP.buy(RP_ID);b.disabled=false;
+    if(r.ok){ZT('rp_ok');let done=false;for(let i=0;i<4&&!done;i++){done=await rsSync();if(!done)await new Promise(z=>setTimeout(z,2000))}
+      if(!done)saveAccess({plan:'year',until:Date.now()+YEAR,exp:Date.now()+YEAR,src:'rustore'});
+      msg('payMsg','Оплата прошла! Полная версия открыта на год.',1);setTimeout(()=>{$('pay').hidden=true;refresh()},900)}
+    else{ZT(r.cancel?'rp_cancel':'rp_fail');msg('payMsg',r.cancel?'Оплата отменена. Можно попробовать ещё раз.':'Оплата не прошла. Попробуйте ещё раз или выберите другой способ в окне RuStore.')}
+    return}
   if(IN_APP){location.href='https://zubrilab.ru/app/pay.html#'+new URLSearchParams({plan:'year',id});return}
   try{await loadCP()}catch(e){msg('payMsg','Не удалось открыть оплату. Проверьте интернет.');return}
   new cp.CloudPayments({language:'ru-RU'}).pay('charge',{publicId:CP_PUBLIC_ID,description:'Мой цикл: полная версия на 1 год',amount:PRICE,currency:'RUB',invoiceId:'year:'+id+':'+new Date().getUTCFullYear(),accountId:id,requireEmail:true,skin:'classic',
@@ -638,7 +656,10 @@ $('btnRs').onclick=async()=>{const i=$('rsIn');
   try{const j=await jpost('/api/restore/finish',{challenge:rsCh,code:c});if(j.ok){LS.set('id',j.id);saveAccess({email:j.id,plan:j.plan,until:j.until,token:j.token,exp:expOf(j)});msg('payMsg','Доступ восстановлен.',1);refresh();setTimeout(()=>$('pay').hidden=true,1200)}
     else msg('payMsg',j.error==='bad_code'?'Неверный код.':j.error==='expired'?'Код устарел — запросите новый.':'Не получилось, попробуйте ещё раз.')}catch(_){msg('payMsg','Нет связи с сервером.')}};
 /* тихая проверка доступа при запуске и после возврата из оплаты */
-(function(){const a=access();if(a.plan==='life'||navigator.onLine===false)return;if(!LS.get('id')&&location.hash!=='#paid')return;checkAccess(a.email||deviceId()).then(j=>{if(j.active)refresh()}).catch(()=>{})})();
+(function(){if(!RP.has)return;RP.avail().then(a=>{ZT(a.ok?'rp_avail':'rp_unavail');if(!a.ok)return;
+  const h=$('payHow');if(h)h.textContent='Оплата через RuStore: карта, СБП, SberPay.';
+  rsSync().then(ch=>{if(ch){ZT('rp_restored');refresh()}})})})();
+(function(){const a=access();if(a.plan==='life'||a.src==='rustore'||navigator.onLine===false)return;if(!LS.get('id')&&location.hash!=='#paid')return;checkAccess(a.email||deviceId()).then(j=>{if(j.active)refresh()}).catch(()=>{})})();
 (function(){if(location.hash!=='#paid')return;history.replaceState(null,'',location.pathname);let n=0;const t=async()=>{try{const j=await checkAccess(deviceId());if(j.active){refresh();toast('Полная версия открыта');ZT('purchase_success');return}}catch(e){}if(++n<10)setTimeout(t,2500)};setTimeout(t,500)})();
 
 /* анонимная воронка (без данных о цикле): server/stats.js */
