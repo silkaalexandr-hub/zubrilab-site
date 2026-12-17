@@ -30,10 +30,11 @@ const q=new URLSearchParams(location.hash.slice(1));
 const id=q.get('id')||'', plan=q.get('plan')||'life';
 /* китайская версия: номер устройства z_…, своё название в чеке */
 const NAME=/^z_/.test(id)?'Зубрила · китайский':/^e_/.test(id)?'Билеты по электробезопасности':/^c_/.test(id)?'Мой цикл':'Зубрила';
-/* «Мой цикл» (c_…) — полная версия за 290 ₽, остальные — 490 ₽ */
+/* «Мой цикл» (c_…): новая версия — 490 ₽ на год (plan=year); старые версии приложения обещали 290 ₽ навсегда (plan=life) — это обещание держим. Остальные — 490 ₽ */
 const SALE=(t=>t>=Date.parse('2026-12-29T00:00:00+03:00')&&t<Date.parse('2027-02-01T00:00:00+03:00'))(Date.now()); /* новогодняя скидка: как акция ny2027 в RuStore */
 /* скидка только для «Зубрилы» (d_, z_) — у них акция в RuStore */
 const PRICE_LIFE=/^c_/.test(id)?290:(SALE&&/^[dz]_/.test(id))?390:490;
+const PRICE_YEAR=490;
 const $=x=>document.getElementById(x);
 /* анонимная статистика шагов (без имён и почты): server/stats.js */
 const ZA=/^z_/.test(id)?'zh':/^e_/.test(id)?'elbez':/^c_/.test(id)?'cycle':'en';
@@ -43,6 +44,8 @@ $('back').onclick=()=>back('paid');
 function receipt(label,price){return{Items:[{label,price,quantity:1,amount:price,vat:null,method:4,object:4}],taxationSystem:1,isBso:false,amounts:{electronic:price}}}
 function load(){return new Promise((ok,bad)=>{if(window.cp)return ok();const s=document.createElement('script');s.src='https://widget.cloudpayments.ru/bundles/cloudpayments.js';s.onload=ok;s.onerror=()=>bad(new Error('widget'));document.head.appendChild(s)})}
 function opts(){
+  if(plan==='year')return['charge',{publicId:CP_PUBLIC_ID,description:NAME+': полная версия на 1 год',amount:PRICE_YEAR,currency:'RUB',invoiceId:'year:'+id+':'+new Date().getUTCFullYear(),accountId:id,requireEmail:true,skin:'classic',
+    data:{CloudPayments:{CustomerReceipt:receipt('Полная версия «'+NAME+'» на 1 год',PRICE_YEAR)}}}];
   if(plan==='life')return['charge',{publicId:CP_PUBLIC_ID,description:NAME+': доступ навсегда',amount:PRICE_LIFE,currency:'RUB',invoiceId:'life:'+id,accountId:id,requireEmail:true,skin:'classic',
     data:{CloudPayments:{CustomerReceipt:receipt(/^c_/.test(id)?'Полная версия «Мой цикл» навсегда':(/^e_/.test(id)?'Полный доступ':'Доступ')+' к «'+NAME+'» навсегда',PRICE_LIFE)}}}];
   if(plan==='sub')return['charge',{publicId:CP_PUBLIC_ID,description:NAME+': подписка на месяц',amount:PRICE_SUB,currency:'RUB',accountId:id,requireEmail:true,skin:'classic',
@@ -61,7 +64,7 @@ async function pay(){
       if(plan==='trial'){const d=new Date(Date.now()+7*86400000).toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
         $('t').textContent='Готово! 7 дней бесплатно';$('m').textContent='1 ₽ мы не списываем — блокировка на карте снимется автоматически. Первое списание 199 ₽ — '+d+', отменить можно в любой момент до этой даты.';
         $('back').textContent='Вернуться в приложение';setTimeout(()=>back('paid'),9000);return}
-      $('t').textContent='Оплата прошла!';$('m').textContent=plan==='life'?'Доступ навсегда открыт. Возвращаемся в приложение…':'Возвращаемся в приложение…';setTimeout(()=>back('paid'),1500)},
+      $('t').textContent='Оплата прошла!';$('m').textContent=plan==='life'?'Доступ навсегда открыт. Возвращаемся в приложение…':plan==='year'?'Полная версия открыта на год. Возвращаемся в приложение…':'Возвращаемся в приложение…';setTimeout(()=>back('paid'),1500)},
     onFail:(r)=>{ZT('pay_fail_'+plan);const w=String(r||'').toLowerCase();ZT('pf_'+plan.slice(0,1)+'_'+(/cancel|отмен|закры/.test(w)?'cancel':/3ds|secure|authenticat/.test(w)?'3ds':/insufficient|недостат/.test(w)?'money':/decline|отклон|reject/.test(w)?'decline':w?(w.replace(/[^a-z]/g,'').slice(0,10)||'other'):'empty'));$('t').textContent='Оплата не завершена';$('m').textContent='Можно попробовать ещё раз или вернуться в приложение.';$('again').hidden=false}
   });
 }

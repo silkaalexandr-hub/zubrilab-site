@@ -282,7 +282,7 @@ summary{font-weight:700;cursor:pointer;min-height:32px;display:flex;align-items:
 <div class="sheet" id="pay" hidden role="dialog" aria-modal="true" aria-labelledby="payT"><div class="box">
   <div class="row between"><h2 id="payT">Полная версия</h2><button class="iconbtn" data-close="pay" aria-label="Закрыть"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3C3742" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <ul class="feat" id="payFeat"></ul>
-  <div class="price"><b><span class="pr"></span> ₽ — навсегда</b><span class="muted">один платёж, без подписки</span></div>
+  <div class="price"><b><span class="pr"></span> ₽ — на год</b><span class="muted">один платёж, без автопродления</span></div>
   <button class="btn rose wide" id="payBuy">Купить</button>
   <p class="muted small" style="margin:0;text-align:center">Оплата картой или через СБП в защищённой форме CloudPayments. Оплачивая, вы принимаете <a href="https://zubrilab.ru/oferta.html" target="_blank" rel="noopener" class="link" style="padding:0">условия оферты</a>.</p>
   <details><summary>Уже покупали? Восстановить</summary>
@@ -301,7 +301,7 @@ const $=id=>document.getElementById(id);
 const IN_APP=location.hostname==='appassets.androidplatform.net';
 const N=window.ZRem||null;               // мост Android: напоминания, «поделиться», печать в PDF
 const LS={get(k){try{return localStorage.getItem('mc_'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('mc_'+k,v)}catch(e){}},del(k){try{localStorage.removeItem('mc_'+k)}catch(e){}}};
-const PRICE=290;
+const PRICE=490; // полная версия на год (365 дней), без автопродления
 document.querySelectorAll('.pr').forEach(e=>e.textContent=PRICE);
 
 /* ---------- данные ---------- */
@@ -528,8 +528,8 @@ function renderMore(){
   $('remTime').value=S.set.rem.time;
   $('remNote').textContent=IN_APP?'Текст напоминаний нейтральный — по нему на экране блокировки не понять, о чём речь.':'Напоминания приходят в приложении для Android. В браузере их нет.';
   const pc=$('premCard');
-  if(premium())pc.innerHTML='<div class="row" style="gap:12px"><span class="chip g">Полная версия</span><span class="muted small">Спасибо! Все функции открыты.</span></div>';
-  else{pc.innerHTML=`<div class="sec"><h3>Полная версия — ${PRICE} ₽ навсегда</h3><p class="muted small" style="margin:0">Графики и анализ, отчёт для врача, режим «Хочу ребёнка». Один платёж, без подписки.</p><button class="btn rose wide" id="moreBuy">Подробнее</button></div>`;$('moreBuy').onclick=()=>openPay('more')}
+  if(premium()){const a=access(),till=a.plan==='year'&&a.until?' до '+new Date(a.until).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}):'';pc.innerHTML='<div class="row" style="gap:12px"><span class="chip g">Полная версия</span><span class="muted small">Спасибо! Все функции открыты'+till+'.</span></div>'}
+  else{pc.innerHTML=`<div class="sec"><h3>Полная версия — ${PRICE} ₽ на год</h3><p class="muted small" style="margin:0">Графики и анализ, отчёт для врача, режим «Хочу ребёнка». Один платёж на 12 месяцев, без автопродления.</p><button class="btn rose wide" id="moreBuy">Подробнее</button></div>`;$('moreBuy').onclick=()=>openPay('more')}
 }
 function sw(id,on){$(id).classList.toggle('on',!!on);$(id).setAttribute('aria-pressed',on?'true':'false')}
 $('setCycle').onchange=e=>{S.set.cycle=+e.target.value;save();refresh()};
@@ -611,21 +611,22 @@ function saveAccess(a){LS.set('access',JSON.stringify(a))}
 function deviceId(){let d=LS.get('id');if(!d){d='c_'+Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');LS.set('id',d)}return d}
 function premium(){const a=access();if(!a.plan)return false;if(a.plan==='life')return true;return !!(a.exp&&Date.now()<a.exp)}
 async function jpost(p,b){const r=await fetch(API+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));j._ok=r.ok;return j}
-async function checkAccess(id){const j=await jpost('/api/check',{id});if(j.active)saveAccess({email:id,plan:j.plan,until:j.until,token:j.token,exp:Date.now()+7*86400000});return j}
+async function checkAccess(id){const j=await jpost('/api/check',{id});if(j.active)saveAccess({email:id,plan:j.plan,until:j.until,token:j.token,exp:expOf(j)});return j}
+function expOf(j){return j.plan==='year'&&j.until?j.until:Date.now()+7*86400000}
 function msg(id,t,ok){const m=$(id);m.textContent=t;m.className='msg '+(ok?'ok':'bad')}
-const FEAT=['Графики длины цикла и базальной температуры','Что вы отмечаете чаще всего и в какие дни','Отчёт для врача в PDF','Режим «Хочу ребёнка»: подсказки в лучшие дни','Будущие обновления — без доплат'];
+const FEAT=['Графики длины цикла и базальной температуры','Что вы отмечаете чаще всего и в какие дни','Отчёт для врача в PDF','Режим «Хочу ребёнка»: подсказки в лучшие дни','Все обновления в течение года — без доплат'];
 function openPay(src){ZT('paywall_shown_'+(src||''));
   const ck='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3F7D4E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
   $('payFeat').innerHTML=FEAT.map(f=>`<li>${ck}<span>${f}</span></li>`).join('');$('payMsg').textContent='';$('pay').hidden=false}
 let cpL=null;function loadCP(){if(window.cp)return Promise.resolve();if(cpL)return cpL;cpL=new Promise((ok,bad)=>{const s=document.createElement('script');s.src='https://widget.cloudpayments.ru/bundles/cloudpayments.js';s.onload=ok;s.onerror=()=>{cpL=null;bad(0)};document.head.appendChild(s)});return cpL}
 function receipt(label,price){return{Items:[{label,price,quantity:1,amount:price,vat:null,method:4,object:4}],taxationSystem:1,isBso:false,amounts:{electronic:price}}}
 $('payBuy').onclick=async()=>{const id=deviceId();ZT('checkout_started');
-  if(IN_APP){location.href='https://zubrilab.ru/app/pay.html#'+new URLSearchParams({plan:'life',id});return}
+  if(IN_APP){location.href='https://zubrilab.ru/app/pay.html#'+new URLSearchParams({plan:'year',id});return}
   try{await loadCP()}catch(e){msg('payMsg','Не удалось открыть оплату. Проверьте интернет.');return}
-  new cp.CloudPayments({language:'ru-RU'}).pay('charge',{publicId:CP_PUBLIC_ID,description:'Мой цикл: полная версия навсегда',amount:PRICE,currency:'RUB',invoiceId:'life:'+id,accountId:id,requireEmail:true,skin:'classic',
-    data:{CloudPayments:{CustomerReceipt:receipt('Полная версия «Мой цикл» навсегда',PRICE)}}},{
+  new cp.CloudPayments({language:'ru-RU'}).pay('charge',{publicId:CP_PUBLIC_ID,description:'Мой цикл: полная версия на 1 год',amount:PRICE,currency:'RUB',invoiceId:'year:'+id+':'+new Date().getUTCFullYear(),accountId:id,requireEmail:true,skin:'classic',
+    data:{CloudPayments:{CustomerReceipt:receipt('Полная версия «Мой цикл» на 1 год',PRICE)}}},{
     onSuccess:async()=>{msg('payMsg','Оплата прошла! Открываем…',1);ZT('purchase_success');for(let i=0;i<8;i++){try{const j=await checkAccess(id);if(j.active)break}catch(e){}await new Promise(r=>setTimeout(r,2500))}
-      if(!premium())saveAccess({email:id,plan:'life'});$('pay').hidden=true;refresh();toast('Полная версия открыта')},
+      if(!premium())saveAccess({email:id,plan:'year',until:Date.now()+365*86400000,exp:Date.now()+365*86400000});$('pay').hidden=true;refresh();toast('Полная версия открыта')},
     onFail:()=>msg('payMsg','Оплата не завершена. Можно попробовать ещё раз.')})};
 $('btnCode').onclick=async()=>{const c=$('codeIn').value.trim();if(!c)return;try{const j=await jpost('/api/check',{code:c});if(j.active){saveAccess({plan:j.plan,until:j.until,token:j.token,exp:j.until});msg('payMsg','Готово! Доступ открыт.',1);refresh();setTimeout(()=>$('pay').hidden=true,1200)}else msg('payMsg','Код не подошёл.')}catch(e){msg('payMsg','Нет связи с сервером.')}};
 let rsCh=null;
@@ -634,7 +635,7 @@ $('btnRs').onclick=async()=>{const i=$('rsIn');
     try{const j=await jpost('/api/restore/start',{email:e,product:'cycle'});if(j.found){rsCh=j.challenge;i.value='';i.type='text';i.inputMode='numeric';i.placeholder='Код из письма';$('btnRs').textContent='Войти';$('rsHint').textContent='Отправили код на '+e+'. Проверьте и папку «Спам».';msg('payMsg','',1)}
       else msg('payMsg',j._ok?'Покупок на эту почту не нашли. Напишите на support@zubrilab.ru.':'Сервис временно недоступен, попробуйте позже.')}catch(_){msg('payMsg','Нет связи с сервером.')}return}
   const c=i.value.replace(/\D/g,'');if(c.length!==6)return msg('payMsg','Введите 6 цифр из письма.');
-  try{const j=await jpost('/api/restore/finish',{challenge:rsCh,code:c});if(j.ok){LS.set('id',j.id);saveAccess({email:j.id,plan:j.plan,until:j.until,token:j.token,exp:Date.now()+7*86400000});msg('payMsg','Доступ восстановлен.',1);refresh();setTimeout(()=>$('pay').hidden=true,1200)}
+  try{const j=await jpost('/api/restore/finish',{challenge:rsCh,code:c});if(j.ok){LS.set('id',j.id);saveAccess({email:j.id,plan:j.plan,until:j.until,token:j.token,exp:expOf(j)});msg('payMsg','Доступ восстановлен.',1);refresh();setTimeout(()=>$('pay').hidden=true,1200)}
     else msg('payMsg',j.error==='bad_code'?'Неверный код.':j.error==='expired'?'Код устарел — запросите новый.':'Не получилось, попробуйте ещё раз.')}catch(_){msg('payMsg','Нет связи с сервером.')}};
 /* тихая проверка доступа при запуске и после возврата из оплаты */
 (function(){const a=access();if(a.plan==='life'||navigator.onLine===false)return;if(!LS.get('id')&&location.hash!=='#paid')return;checkAccess(a.email||deviceId()).then(j=>{if(j.active)refresh()}).catch(()=>{})})();
