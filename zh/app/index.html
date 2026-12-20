@@ -769,10 +769,10 @@ function showPaywall(){
   const after=async(email,tries,failMsg)=>{pm('Проверяю оплату…',true);for(let i=0;i<(tries||6);i++){try{const j=await checkAccess(email);if(j.active){ZT('paid');if(j.plan==='trial'){pm(trialDoneText(j.until),true);renderTrial();setTimeout(newSession,6000);return}pm('Готово! Доступ открыт.',true);renderTrial();setTimeout(newSession,600);return}}catch(e){}await new Promise(r=>setTimeout(r,2500))}pm(failMsg||'Оплата пока не подтвердилась. Нажми «Я уже оплатил» через минуту или напиши на support@zubrilab.ru.')};
   const IN_APP=location.hostname==='appassets.androidplatform.net';
   const run=async fn=>{const e=getEmail();if(!e)return;ZT(fn===payLife?'pay_life':fn===paySub?'pay_sub':'pay_trial');
-    if(IN_APP&&fn===payLife&&(await RP.avail()).ok){ZT('rp_start');busy(true);pm('Открываю оплату RuStore…',true);
+    if(IN_APP&&fn===payLife&&(await RP.avail()).ok){ZT('rp_start');window.__rpT=Date.now();busy(true);pm('Открываю оплату RuStore…',true);
       const r=await RP.buy(RP_ID);busy(false);
       if(r.ok){ZT('rp_ok');saveAccess(Object.assign(access(),{plan:'life',src:'rustore'}));pm('Готово! Доступ открыт навсегда.',true);renderTrial();setTimeout(newSession,900)}
-      else{ZT(r.cancel?'rp_cancel':'rp_fail');pm(r.cancel?'Оплата отменена. Можно попробовать ещё раз.':'Оплата не прошла. Попробуй ещё раз или выбери другой способ оплаты в окне RuStore.')}
+      else{ZT(r.cancel?'rp_cancel':'rp_fail');(function(f){try{const d=Date.now()-(window.__rpT||Date.now());f('rp_w_'+String(r.why||'x').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,18));f(d<5e3?'rp_t_5s':d<3e4?'rp_t_30s':d<12e4?'rp_t_2m':'rp_t_long')}catch(e){}})(ZT);pm(r.cancel?'Оплата отменена. Можно попробовать ещё раз.':'Оплата не прошла. Попробуй ещё раз или выбери другой способ оплаты в окне RuStore.')}
       return}
     if(IN_APP){location.href='https://zubrilab.ru/app/pay.html#'+new URLSearchParams({plan:fn===payLife?'life':fn===paySub?'sub':'trial',id:e});return}
     busy(true);try{await fn(e);await after(e)}catch(err){if(err.message==='widget')pm('Не удалось открыть форму оплаты. Проверь интернет и попробуй ещё раз.');else await after(e,3,'Оплата не прошла или была отменена. Если деньги списались — нажми «Я уже оплатил».')}finally{busy(false)}};

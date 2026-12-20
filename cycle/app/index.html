@@ -633,12 +633,12 @@ function openPay(src){ZT('paywall_shown_'+(src||''));
 let cpL=null;function loadCP(){if(window.cp)return Promise.resolve();if(cpL)return cpL;cpL=new Promise((ok,bad)=>{const s=document.createElement('script');s.src='https://widget.cloudpayments.ru/bundles/cloudpayments.js';s.onload=ok;s.onerror=()=>{cpL=null;bad(0)};document.head.appendChild(s)});return cpL}
 function receipt(label,price){return{Items:[{label,price,quantity:1,amount:price,vat:null,method:4,object:4}],taxationSystem:1,isBso:false,amounts:{electronic:price}}}
 $('payBuy').onclick=async()=>{const id=deviceId();ZT('checkout_started');
-  if(IN_APP&&(await RP.avail()).ok){ZT('rp_start');const b=$('payBuy');b.disabled=true;msg('payMsg','Открываю оплату RuStore…',1);
+  if(IN_APP&&(await RP.avail()).ok){ZT('rp_start');window.__rpT=Date.now();const b=$('payBuy');b.disabled=true;msg('payMsg','Открываю оплату RuStore…',1);
     const r=await RP.buy(RP_ID);b.disabled=false;
     if(r.ok){ZT('rp_ok');let done=false;for(let i=0;i<4&&!done;i++){done=await rsSync();if(!done)await new Promise(z=>setTimeout(z,2000))}
       if(!done)saveAccess({plan:'year',until:Date.now()+YEAR,exp:Date.now()+YEAR,src:'rustore'});
       msg('payMsg','Оплата прошла! Полная версия открыта на год.',1);setTimeout(()=>{$('pay').hidden=true;refresh()},900)}
-    else{ZT(r.cancel?'rp_cancel':'rp_fail');msg('payMsg',r.cancel?'Оплата отменена. Можно попробовать ещё раз.':'Оплата не прошла. Попробуйте ещё раз или выберите другой способ в окне RuStore.')}
+    else{ZT(r.cancel?'rp_cancel':'rp_fail');(function(f){try{const d=Date.now()-(window.__rpT||Date.now());f('rp_w_'+String(r.why||'x').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,18));f(d<5e3?'rp_t_5s':d<3e4?'rp_t_30s':d<12e4?'rp_t_2m':'rp_t_long')}catch(e){}})(ZT);msg('payMsg',r.cancel?'Оплата отменена. Можно попробовать ещё раз.':'Оплата не прошла. Попробуйте ещё раз или выберите другой способ в окне RuStore.')}
     return}
   if(IN_APP){location.href='https://zubrilab.ru/app/pay.html#'+new URLSearchParams({plan:'year',id});return}
   try{await loadCP()}catch(e){msg('payMsg','Не удалось открыть оплату. Проверьте интернет.');return}
