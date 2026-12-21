@@ -285,7 +285,7 @@ summary{font-weight:700;cursor:pointer;min-height:32px;display:flex;align-items:
   <div class="price"><b><span class="pr"></span> ₽ — на год</b><span class="muted">один платёж, без автопродления</span></div>
   <button class="btn rose wide" id="payBuy">Купить</button>
   <p class="muted small" style="margin:0;text-align:center"><span id="payHow">Оплата картой или через СБП в защищённой форме CloudPayments.</span> Оплачивая, вы принимаете <a href="https://zubrilab.ru/oferta.html" target="_blank" rel="noopener" class="link" style="padding:0">условия оферты</a>.</p>
-  <details><summary>Уже покупали? Восстановить</summary>
+  <details><summary style="cursor:pointer;display:inline-block;font-weight:700;font-size:1rem;padding:.55rem 1rem;border:2px solid currentColor;border-radius:12px;list-style:none">Уже покупали? Восстановить доступ по почте</summary>
     <div class="sec" style="margin-top:8px"><input id="rsIn" type="email" autocomplete="email" placeholder="Почта из чека" style="border:2px solid var(--line);border-radius:14px;padding:12px;min-height:48px">
     <p class="muted small" id="rsHint" style="margin:0">Пришлём код на почту, которую указывали при оплате.</p>
     <button class="btn wide" id="btnRs">Получить код</button></div></details>
@@ -645,7 +645,7 @@ $('payBuy').onclick=async()=>{const id=deviceId();ZT('checkout_started');
   new cp.CloudPayments({language:'ru-RU'}).pay('charge',{publicId:CP_PUBLIC_ID,description:'Мой цикл: полная версия на 1 год',amount:PRICE,currency:'RUB',invoiceId:'year:'+id+':'+new Date().getUTCFullYear(),accountId:id,requireEmail:true,skin:'classic',
     data:{CloudPayments:{CustomerReceipt:receipt('Полная версия «Мой цикл» на 1 год',PRICE)}}},{
     onSuccess:async()=>{msg('payMsg','Оплата прошла! Открываем…',1);ZT('purchase_success');for(let i=0;i<8;i++){try{const j=await checkAccess(id);if(j.active)break}catch(e){}await new Promise(r=>setTimeout(r,2500))}
-      if(!premium())saveAccess({email:id,plan:'year',until:Date.now()+365*86400000,exp:Date.now()+365*86400000});$('pay').hidden=true;refresh();toast('Полная версия открыта')},
+      if(!premium())saveAccess({email:id,plan:'year',until:Date.now()+365*86400000,exp:Date.now()+365*86400000});$('pay').hidden=true;refresh();toast(IN_APP?'Полная версия открыта':'Полная версия открыта. В приложении из RuStore нажмите «Уже покупали? Восстановить доступ» и введите эту же почту')},
     onFail:()=>msg('payMsg','Оплата не завершена. Можно попробовать ещё раз.')})};
 $('btnCode').onclick=async()=>{const c=$('codeIn').value.trim();if(!c)return;try{const j=await jpost('/api/check',{code:c});if(j.active){saveAccess({plan:j.plan,until:j.until,token:j.token,exp:j.until});msg('payMsg','Готово! Доступ открыт.',1);refresh();setTimeout(()=>$('pay').hidden=true,1200)}else msg('payMsg','Код не подошёл.')}catch(e){msg('payMsg','Нет связи с сервером.')}};
 let rsCh=null;

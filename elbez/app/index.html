@@ -380,7 +380,7 @@ function payView(s){
     ${prem?'<div class="card"><h2>✓ Полный доступ открыт</h2></div>':`<button class="btn" id="buy">Купить за ${PRICE} ₽</button>`}
     <div class="msg" id="pm" aria-live="polite"></div>
     <button class="btn sec" id="paid">Я уже оплатил — проверить</button>
-    <details id="rsBox"><summary>Восстановить покупку по почте</summary><div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
+    <details id="rsBox"><summary style="cursor:pointer;display:inline-block;font-weight:700;font-size:1rem;padding:.55rem 1rem;border:2px solid currentColor;border-radius:12px;list-style:none">Уже покупали? Восстановить доступ по почте</summary><div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
       <p class="small" id="rsHint">Введите почту, которую указывали при оплате, — пришлём код.</p>
       <input class="inp" id="rsIn" type="email" inputmode="email" autocomplete="email" placeholder="Ваша почта"><button class="btn sec" id="rsB">Получить код</button></div></details>
     <details><summary>Есть код доступа?</summary><div style="display:flex;gap:8px;margin-top:10px"><input class="inp" id="cdIn" style="flex:1;min-width:0" autocapitalize="characters" placeholder="Код"><button class="btn sec" id="cdB" style="width:auto">Активировать</button></div></details>
@@ -389,7 +389,7 @@ function payView(s){
   bindBack();
   const pm=(t,ok)=>{const m=$('#pm');m.textContent=t;m.className='msg '+(ok?'ok':'err')};
   const busy=b=>document.querySelectorAll('main button').forEach(x=>x.disabled=b);
-  const after=async(tries,fail)=>{pm('Проверяю оплату…',true);for(let i=0;i<(tries||6);i++){try{const j=await checkAccess(deviceId());if(j.active){ZT('paid');pm('Готово! Полный доступ открыт.',true);setTimeout(home,900);return}}catch(e){}await new Promise(r=>setTimeout(r,2500))}pm(fail||'Оплата пока не подтвердилась. Нажмите «Я уже оплатил» через минуту или напишите на '+SUPPORT)};
+  const after=async(tries,fail)=>{pm('Проверяю оплату…',true);for(let i=0;i<(tries||6);i++){try{const j=await checkAccess(deviceId());if(j.active){ZT('paid');pm(IN_APP?'Готово! Полный доступ открыт.':'Готово! Полный доступ открыт. Если поставите приложение из RuStore — нажмите там «Уже покупали? Восстановить доступ» и введите эту же почту.',true);setTimeout(home,IN_APP?900:8000);return}}catch(e){}await new Promise(r=>setTimeout(r,2500))}pm(fail||'Оплата пока не подтвердилась. Нажмите «Я уже оплатил» через минуту или напишите на '+SUPPORT)};
   const T=e=>{if(typeof ZT==='function')ZT(e)};
   if(IN_APP)RP.avail().then(a=>{const f=document.querySelector('main .foot');if(a.ok&&f)f.firstChild.textContent='Оплата через RuStore: карта, СБП, SberPay. Оплачивая, вы принимаете условия '});
   if($('#buy'))$('#buy').onclick=async()=>{const id=deviceId();ZT('pay_life');
