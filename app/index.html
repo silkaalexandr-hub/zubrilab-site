@@ -658,6 +658,12 @@ const RATE=(()=>{const K='zr_rate';const g=()=>{try{return JSON.parse(localStora
 const API='https://silkaalexandr-hub-zubrila-e726.twc1.net';
 const CP_PUBLIC_ID='pk_7f712dd7d48796ce7d6c9a655dd57';
 const SALE=(t=>t>=Date.parse('2026-12-29T00:00:00+03:00')&&t<Date.parse('2027-02-01T00:00:00+03:00'))(Date.now()); /* новогодняя скидка: как акция ny2027 в RuStore */
+/* С 1 февраля 2027 в приложении из RuStore: подписка (месяц 199 ₽ / год 990 ₽) рядом с «навсегда» 1 490 ₽,
+   бесплатно — первые 500 слов. На сайте всё по-прежнему: «навсегда» 490 ₽ через CloudPayments. */
+const IN_APK=location.hostname==='appassets.androidplatform.net';
+const SUBS=IN_APK&&Date.now()>=Date.parse('2027-02-01T00:00:00+03:00');
+const FREE_WORDS=500, SUB_IDS=['zubrila_sub_year','zubrila_sub_month'];
+function wordsInWork(){let n=0;for(const k in W)n++;return n}
 const PRICE_SUB=199, PRICE_LIFE=SALE?390:490;
 function access(){try{return JSON.parse(LS.get('zb_access')||'{}')||{}}catch(e){return{}}}
 function saveAccess(a){LS.set('zb_access',JSON.stringify(a))}
@@ -665,7 +671,7 @@ function deviceId(){let d=LS.get('zb_id');if(!d){d='d_'+Array.from(crypto.getRan
 function accessActive(){const a=access();if(!a.plan)return false;if(a.plan==='life')return true;return !!(a.exp&&Date.now()<a.exp)}
 function trialLeft(){const a=access();if(a.plan!=='trial'||!a.until)return null;return Math.max(0,Math.ceil((a.until-Date.now())/86400000))}
 function renderTrial(){const p=$('trialPill');const a=access();const d=trialLeft();if(d!=null&&d>0){p.hidden=false;p.textContent='Пробный период: '+d+' дн.'}else if(a.plan==='code'&&accessActive()){p.hidden=false;p.textContent='Доступ по коду: '+Math.max(1,Math.ceil((a.until-Date.now())/86400000))+' дн.'}else p.hidden=true}
-function needPaywall(){if(accessActive())return false;if(/^#(buy|restore)/.test(location.hash))return true;return LS.get('zb_demo_done')==='1'}
+function needPaywall(){if(accessActive())return false;if(/^#(buy|restore)/.test(location.hash))return true;return LS.get('zb_demo_done')==='1'&&(!SUBS||wordsInWork()>=FREE_WORDS)}
 async function checkAccess(email){
   const r=await fetch(API+'/api/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:email})});
   if(!r.ok)throw new Error('check '+r.status);
@@ -677,7 +683,7 @@ async function checkAccess(email){
 /* тихое обновление доступа при запуске; без сети доступ сохраняется до 7 дней */
 window.addEventListener('hashchange',()=>{if(/^#(buy|restore)/.test(location.hash)&&!accessActive())showPaywall()});
 (function(){const b=$('buyTop');if(!b)return;if(SALE)b.innerHTML='Купить 390&nbsp;₽ <s style="opacity:.7">490</s>';const u=()=>{b.hidden=accessActive()};u();setInterval(u,3000);b.onclick=()=>{if(typeof ZT==='function')ZT('buy_top');showPaywall();setTimeout(()=>{const l=$('btnLife');if(l)l.click()},60)}})();
-(function(){const a=access();if(a.plan==='life'||(a.plan==='code'&&accessActive())||navigator.onLine===false)return;const was=accessActive();checkAccess(a.email||deviceId()).then(j=>{renderTrial();if(j.active&&!was)location.reload()}).catch(()=>{})})();
+(function(){const a=access();if(a.plan==='life'||(a.plan==='code'&&accessActive())||a.src==='rustore'||navigator.onLine===false)return;const was=accessActive();checkAccess(a.email||deviceId()).then(j=>{renderTrial();if(j.active&&!was)location.reload()}).catch(()=>{})})();
 /* возврат из оплаты (Android-приложение): ждём подтверждения и открываем доступ */
 (function(){if(location.hash!=='#paid')return;history.replaceState(null,'',location.pathname);const id=deviceId();let n=0;
   const t=async()=>{try{const j=await checkAccess(id);if(j.active){ZT('paid');setTimeout(()=>location.reload(),300);return}}catch(e){}if(++n<10)setTimeout(t,2500)};setTimeout(t,500)})();
@@ -686,11 +692,17 @@ const RP=(()=>{const has=!!window.ZRPay,wait={};let av=null;
   window.zRP=r=>{const f=wait[r.t];delete wait[r.t];if(f)f(r)};
   const call=(t,arg)=>new Promise(ok=>{wait[t]=ok;try{arg===undefined?ZRPay[t]():ZRPay[t](arg)}catch(e){delete wait[t];ok({t,ok:false,why:'js'})}
     setTimeout(()=>{if(wait[t]===ok){delete wait[t];ok({t,ok:false,why:'timeout'})}},t==='buy'?900000:15000)});
-  return{has,avail:()=>has?(av||(av=call('avail'))):Promise.resolve({ok:false}),owned:id=>has?call('owned',id):Promise.resolve({ok:false}),buy:id=>call('buy',id)}})();
+  return{has,avail:()=>has?(av||(av=call('avail'))):Promise.resolve({ok:false}),owned:id=>has?call('owned',id):Promise.resolve({ok:false}),buy:id=>call('buy',id),subs:()=>has?call('subs'):Promise.resolve({ok:false})}})();
 const RP_ID='zubrila_life';
 /* купленное через RuStore возвращается само: при запуске спрашиваем RuStore о покупках */
 (function(){if(!RP.has)return;RP.avail().then(a=>{ZT(a.ok?'rp_avail':'rp_unavail');if(!a.ok||accessActive())return;
   RP.owned(RP_ID).then(o=>{if(o.ok){saveAccess(Object.assign(access(),{plan:'life',src:'rustore'}));ZT('rp_restored');location.reload()}})})})();
+/* подписка: при каждом запуске спрашиваем RuStore. Активна — доступ ещё на 3 дня (на случай запуска без сети);
+   истекла или отменена — доступ, выданный подпиской, закрывается. Разовую покупку «навсегда» это не трогает. */
+(function(){if(!RP.has||!SUBS)return;RP.avail().then(a=>{if(!a.ok)return;RP.subs().then(r=>{if(!r.ok)return;const cur=access();
+  const act=(r.v||[]).filter(id=>SUB_IDS.indexOf(id)>=0);
+  if(act.length){if(cur.plan==='life')return;const was=accessActive();saveAccess({plan:'sub',sub:act[0],src:'rustore',exp:Date.now()+3*86400000});ZT('sub_active');if(!was)location.reload()}
+  else if(cur.plan==='sub'&&cur.src==='rustore'){saveAccess({});ZT('sub_ended')}})})})();
 let cpLoaded=null;
 function loadCP(){if(window.cp)return Promise.resolve();if(cpLoaded)return cpLoaded;
   cpLoaded=new Promise((ok,bad)=>{const s=document.createElement('script');s.src='https://widget.cloudpayments.ru/bundles/cloudpayments.js';s.onload=ok;s.onerror=()=>{cpLoaded=null;bad(new Error('widget'))};document.head.appendChild(s)});return cpLoaded}
@@ -734,15 +746,15 @@ function showPaywall(){
   }
   const a=access(), expired=!!a.email;
   ZT(expired?'paywall_expired':'paywall');
-  $('mode').textContent=expired?'Доступ закончился':(LS.get('zb_demo_done')==='1'?'Демо-урок пройден':'Полный доступ');$('mode').className='mode rev';
+  $('mode').textContent=expired?'Доступ закончился':(LS.get('zb_demo_done')==='1'?(SUBS?'500 бесплатных слов пройдено':'Демо-урок пройден'):'Полный доступ');$('mode').className='mode rev';
   $('cardNum').textContent='';$('wordCount').textContent='';$('pips').innerHTML='';$('sbar').style.width='100%';
   $('answerArea').innerHTML='';$('verdict').textContent='';
   let n=0;for(const k in W)n++;
   $('stage').innerHTML='<div class="pay">'+
     '<h2 style="margin-bottom:.4rem">'+(expired?n+' слов уже в работе — не бросай их':'Открой все 5000 слов')+'</h2>'+
     '<p style="margin:.2rem 0 .9rem">'+(expired?'Прогресс сохранён. Продли доступ и продолжай с того же места.':'Научный метод запоминания: слово возвращается через 7, 14, 28 дней — и не забывается.')+'</p>'+
-    '<button class="btn primary" id="btnLife" style="display:block;width:100%;margin:.2rem 0 .2rem;padding:1rem 1rem;font-size:1.1rem">'+(SALE?'<b style="font-size:1.2em;letter-spacing:.02em">ВСЕГО 390&nbsp;₽</b> <s style="opacity:.7">490&nbsp;₽</s> — навсегда<br><small style="font-weight:400;opacity:.85">новогодняя скидка до 31 января · без подписки</small>':'<b style="font-size:1.2em;letter-spacing:.02em">ВСЕГО 490&nbsp;₽</b> — навсегда<br><small style="font-weight:400;opacity:.85">один платёж, без подписки</small>')+'</button>'+
-    '<p style="text-align:center;margin:.55rem 0 .7rem;font-size:.85rem;color:var(--muted)">Оплата картой или через СБП</p>'+
+    (SUBS?'<ul style="margin:0 0 .7rem 1.1rem;padding:0;font-size:.95rem;line-height:1.5"><li>все 5000 слов</li><li>статистика и серии дней</li><li>озвучка</li><li>без интернета</li></ul>'+[{id:'btnYear',rec:1,t:'Год — 990&nbsp;₽/год',s:'Выгоднее всего — около 83&nbsp;₽ в месяц'},{id:'btnMonth',t:'Месяц — 199&nbsp;₽/мес',s:'Попробовать помесячно'},{id:'btnLife',t:'Навсегда — 1&nbsp;490&nbsp;₽',s:'Один раз и без подписки'}].map(X=>'<button class="btn'+(X.rec?' primary':'')+'" id="'+X.id+'" style="display:block;width:100%;margin:.35rem 0;padding:.85rem 1rem;text-align:left;position:relative">'+'<b style="font-size:1.1rem">'+X.t+'</b>'+(X.rec?' <span style="font-size:.75rem;font-weight:700;padding:.1rem .45rem;border-radius:8px;background:var(--card);color:var(--fg);vertical-align:middle">выгодно</span>':'')+'<br><small style="font-weight:400;opacity:.85">'+X.s+'</small></button>').join('')+'<p style="text-align:center;margin:.55rem 0 .7rem;font-size:.78rem;color:var(--muted)">Подписка продлевается автоматически, отменить можно в любой момент в RuStore (Профиль → Подписки). Вариант «Навсегда» — разовый платёж без подписки.</p>':'<button class="btn primary" id="btnLife" style="display:block;width:100%;margin:.2rem 0 .2rem;padding:1rem 1rem;font-size:1.1rem">'+(SALE?'<b style="font-size:1.2em;letter-spacing:.02em">ВСЕГО 390&nbsp;₽</b> <s style="opacity:.7">490&nbsp;₽</s> — навсегда<br><small style="font-weight:400;opacity:.85">новогодняя скидка до 31 января · без подписки</small>':'<b style="font-size:1.2em;letter-spacing:.02em">ВСЕГО 490&nbsp;₽</b> — навсегда<br><small style="font-weight:400;opacity:.85">один платёж, без подписки</small>')+'</button>'+
+    '<p style="text-align:center;margin:.55rem 0 .7rem;font-size:.85rem;color:var(--muted)">Оплата картой или через СБП</p>')+
     '<details id="restoreBox" style="text-align:center;font-size:.85rem;margin:.6rem 0"><summary style="cursor:pointer;display:inline-block;font-weight:700;font-size:1rem;padding:.55rem 1rem;border:2px solid currentColor;border-radius:12px;list-style:none">Уже покупали? Восстановить доступ по почте</summary><p style="margin:.5rem 0" id="rsHint">Введите почту, которую указывали при покупке, — пришлём код.</p><div style="display:flex;flex-direction:column;gap:.5rem"><input id="rsIn" type="email" inputmode="email" autocomplete="email" placeholder="Ваша почта" style="flex:1;min-width:0;padding:.6rem .8rem;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--card);color:var(--fg)"><button class="btn" id="btnRs" style="width:100%;margin:0">Получить код</button></div></details>'+
     '<details style="text-align:center;font-size:.85rem;margin:.4rem 0"><summary style="cursor:pointer;color:var(--muted)">Есть код доступа?</summary><div style="display:flex;gap:.5rem;margin-top:.5rem"><input id="codeIn" autocomplete="off" autocapitalize="characters" placeholder="Код" style="flex:1;min-width:0;padding:.6rem .8rem;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--card);color:var(--fg)"><button class="btn" id="btnCode" style="width:auto;margin:0">Активировать</button></div></details>'+
     '<div class="msg" id="payMsg" aria-live="polite"></div>'+
@@ -750,7 +762,7 @@ function showPaywall(){
     '<p style="font-size:.8rem;text-align:center"><span id="payVia">Оплата через CloudPayments.</span> Оплачивая, ты принимаешь <a href="/oferta.html">условия оферты</a>.</p></div>';
   const pm=(t,ok)=>{$('payMsg').textContent=t;$('payMsg').className='msg '+(ok?'ok':'err')};
   const getEmail=()=>deviceId();
-  const busy=b=>{['btnTrial','btnLife','btnCode','btnRs','btnPaid'].forEach(id=>{const x=$(id);if(x)x.disabled=b})};
+  const busy=b=>{['btnTrial','btnLife','btnYear','btnMonth','btnCode','btnRs','btnPaid'].forEach(id=>{const x=$(id);if(x)x.disabled=b})};
   const after=async(email,tries,failMsg)=>{pm('Проверяю оплату…',true);for(let i=0;i<(tries||6);i++){try{const j=await checkAccess(email);if(j.active){ZT('paid');if(j.plan==='trial'){pm(trialDoneText(j.until),true);renderTrial();setTimeout(newSession,6000);return}pm(IN_APP?'Готово! Доступ открыт.':'Готово! Доступ открыт. Если поставите приложение из RuStore — нажмите там «Уже покупали? Восстановить доступ» и введите эту же почту.',true);renderTrial();setTimeout(newSession,IN_APP?600:8000);return}}catch(e){}await new Promise(r=>setTimeout(r,2500))}pm(failMsg||'Оплата пока не подтвердилась. Нажми «Я уже оплатил» через минуту или напиши на support@zubrilab.ru.')};
   const IN_APP=location.hostname==='appassets.androidplatform.net';
   const run=async fn=>{const e=getEmail();if(!e)return;ZT(fn===payLife?'pay_life':fn===paySub?'pay_sub':'pay_trial');
@@ -763,6 +775,12 @@ function showPaywall(){
     busy(true);try{await fn(e);await after(e)}catch(err){if(err.message==='widget')pm('Не удалось открыть форму оплаты. Проверь интернет и попробуй ещё раз.');else await after(e,3,'Оплата не прошла или была отменена. Если деньги списались — нажми «Я уже оплатил».')}finally{busy(false)}};
   $('btnPaid').onclick=async()=>{busy(true);try{await after(getEmail(),3)}finally{busy(false)}};
   $('btnLife').onclick=()=>run(payLife);
+  const buySub=async id=>{ZT(id==='zubrila_sub_year'?'pay_sub_year':'pay_sub_month');if(!(await RP.avail()).ok){pm('Оплата через RuStore сейчас недоступна. Обнови приложение RuStore и попробуй ещё раз.');return}
+    ZT('rp_start');window.__rpT=Date.now();busy(true);pm('Открываю оплату RuStore…',true);const r=await RP.buy(id);busy(false);
+    if(r.ok){ZT('rp_ok_sub');saveAccess({plan:'sub',sub:id,src:'rustore',exp:Date.now()+3*86400000});pm('Готово! Подписка оформлена, доступ открыт.',true);renderTrial();setTimeout(newSession,900)}
+    else{ZT(r.cancel?'rp_cancel':'rp_fail');try{const d=Date.now()-(window.__rpT||Date.now());ZT('rp_w_'+String(r.why||'x').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,18));ZT(d<5e3?'rp_t_5s':d<3e4?'rp_t_30s':d<12e4?'rp_t_2m':'rp_t_long')}catch(e){}pm(r.cancel?'Оплата отменена. Можно попробовать ещё раз.':'Оплата не прошла. Попробуй ещё раз или выбери другой способ оплаты в окне RuStore.')}};
+  if($('btnYear'))$('btnYear').onclick=()=>buySub('zubrila_sub_year');
+  if($('btnMonth'))$('btnMonth').onclick=()=>buySub('zubrila_sub_month');
   if(IN_APP)RP.avail().then(a=>{const v=$('payVia');if(a.ok&&v)v.textContent='Оплата через RuStore: карта, СБП, SberPay.'});
   $('btnCode').onclick=async()=>{const c=$('codeIn').value.trim();if(!c)return;busy(true);try{const r=await fetch(API+'/api/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:c})});const j=await r.json();if(j.active){ZT('code');saveAccess({plan:j.plan,until:j.until,token:j.token,exp:j.until});pm('Готово! Доступ открыт.',true);renderTrial();setTimeout(newSession,1500)}else pm('Код не подошёл.')}catch(e){pm('Нет связи с сервером. Попробуй ещё раз.')}finally{busy(false)}};
   let rsCh=null;
@@ -779,7 +797,7 @@ function newSession(){
   renderTrial();
   document.body.classList.remove('pw');
   if(needPaywall()){showPaywall();return}
-  SESSION=accessActive()?100:20;
+  SESSION=(accessActive()||SUBS)?100:20;
   setTimeout(()=>{prefetchAudio()},800);
   plan=pickWords();
   pos=0;lastWord=-1;planned=plan.reduce((s,it)=>s+it.left,0);
@@ -1076,7 +1094,7 @@ function showVerdict(right,k,correct,typo,conf){
 }
 function finish(){
   flush();
-  if(!accessActive()){LS.set('zb_demo_done','1');ZT('demo_done');setTimeout(RATE,1500)}else{ZT('session_done');const zrS=+(LS.get('zr_s')||0)+1;LS.set('zr_s',String(zrS));if(zrS>=2)setTimeout(RATE,1500)}
+  if(!accessActive()){if(!SUBS||wordsInWork()>=FREE_WORDS){LS.set('zb_demo_done','1');ZT('demo_done')}else ZT('free_session');setTimeout(RATE,1500)}else{ZT('session_done');const zrS=+(LS.get('zr_s')||0)+1;LS.set('zr_s',String(zrS));if(zrS>=2)setTimeout(RATE,1500)}
   $('sbar').style.width='100%';
   $('mode').textContent='Подход завершён';$('mode').className='mode rev';
   $('cardNum').textContent='';$('wordCount').textContent='';$('pips').innerHTML='';
@@ -1281,9 +1299,9 @@ function zbHome(){
     $('zhBar').style.width=$('barL').style.width;
     const st=zbStreak(),sp=$('zbStreak');if(st>0){sp.hidden=false;sp.lastChild.textContent=' '+st+' '+zbPl(st,'день','дня','дней')}else sp.hidden=true;
     const done=!!document.querySelector('#stage .done'), pwall=document.body.classList.contains('pw');
-    const demo=!accessActive(), N=demo?20:100;
+    const demo=!accessActive()&&!SUBS, N=demo?20:100;
     let t,sub,btn;
-    if(pwall){t='Демо-урок пройден';sub='Открой все 5 000 слов и учи без ограничений.';btn='Открыть все слова'}
+    if(pwall){t=SUBS?'500 бесплатных слов пройдено':'Демо-урок пройден';sub='Открой все 5 000 слов и учи без ограничений.';btn='Открыть все слова'}
     else if(done&&demo){t='Демо-урок пройден!';sub='Открой все 5 000 слов и учи без ограничений.';btn='Открыть все слова'}
     else if(done){t='Подход пройден!';sub='Сегодня подходов: '+ds[4]+'. Ещё один?';btn='Следующий подход'}
     else if(pos>0){t='Подход: '+pos+' из '+N;sub='Продолжи с того же места.';btn='Продолжить подход'}
