@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Прокачай IQ — тренажёр IQ-тестов</title>
+<meta name="description" content="Тренажёр заданий из IQ-тестов: матрицы, ряды, аналогии, повороты фигур. С каждым разом результат теста выше.">
+<meta name="theme-color" content="#4B32C8">
+<style>
+:root{--bg:#F3F0FF;--card:#fff;--ink:#1F2A44;--muted:#6B6F86;--pri:#4B32C8;--pri2:#6A50F0;--acc:#FFC93C;--ok:#1E9E5A;--bad:#D64545;--line:#E3DDFB}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,"Segoe UI",Roboto,"DejaVu Sans",Arial,sans-serif}
+.wrap{max-width:520px;margin:0 auto;padding:14px 14px 40px}
+header{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
+header .logo{width:40px;height:40px;border-radius:12px;background:var(--pri);display:grid;place-items:center;color:#fff;font-weight:900;font-size:15px}
+header h1{font-size:1.25rem;margin:0}header small{display:block;color:var(--muted);font-weight:400;font-size:.8rem}
+.card{background:var(--card);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 2px 0 var(--line)}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px 16px;font:inherit;font-weight:700;font-size:1.05rem;cursor:pointer;background:var(--pri);color:#fff;box-shadow:0 4px 0 #34229A}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #34229A}
+.btn.sec{background:#fff;color:var(--pri);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
+.btn.acc{background:var(--acc);color:var(--ink);box-shadow:0 4px 0 #D9A21E}
+.btn[disabled]{opacity:.5}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.big{font-size:2.6rem;font-weight:900;line-height:1;color:var(--pri)}
+.muted{color:var(--muted);font-size:.88rem}
+.types{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.type{background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.type b{display:block;font-size:.98rem}.type span{font-size:.78rem;color:var(--muted)}
+.lv{display:inline-flex;gap:3px;margin-top:6px}.lv i{width:12px;height:6px;border-radius:3px;background:var(--line)}.lv i.on{background:var(--pri2)}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.x{border:0;background:#fff;border-radius:12px;width:42px;height:42px;font-size:20px;cursor:pointer;box-shadow:0 2px 0 var(--line)}
+.prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 12px}.prog i{display:block;height:100%;background:var(--pri2)}
+.badge{display:inline-block;background:var(--pri);color:#fff;border-radius:10px;padding:3px 10px;font-size:.78rem;font-weight:700}
+.badge.y{background:var(--acc);color:var(--ink)}
+.q{font-size:1.08rem;font-weight:700;margin:10px 0}
+.seq{font-size:1.7rem;font-weight:800;text-align:center;margin:14px 0 6px;letter-spacing:.02em;white-space:pre-line;word-break:break-word}
+.mx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%;max-width:300px;margin:8px auto;background:var(--line);padding:6px;border-radius:12px}
+.mc{background:#fff;border-radius:8px;display:grid;place-items:center;aspect-ratio:1;min-width:0;overflow:hidden}.mc svg{width:92%;height:auto;display:block}.mc.q{font-size:2rem;font-weight:900;color:var(--pri);background:#FFF6D6}
+.one{display:grid;place-items:center;margin:8px 0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.opts.g3{grid-template-columns:repeat(3,1fr)}
+.opt{background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px 8px;font:inherit;font-size:1.15rem;font-weight:700;color:inherit;cursor:pointer;min-height:58px;display:grid;place-items:center}
+.opt svg{width:100%;max-width:78px;height:auto}
+.opt.ok{border-color:var(--ok);background:#E5F7EC}.opt.bad{border-color:var(--bad);background:#FDECEC}.opt.sel{border-color:var(--pri);background:#EEE9FF}
+.why{margin-top:12px;padding:12px;border-radius:12px;background:#F7F5FF;font-size:.95rem}
+.why b.okt{color:var(--ok)}.why b.badt{color:var(--bad)}
+.timer{font-weight:800;font-variant-numeric:tabular-nums}
+.chart{width:100%;height:150px}
+.res{text-align:center}.res .big{font-size:4rem}
+.delta{font-weight:800}.delta.up{color:var(--ok)}.delta.dn{color:var(--bad)}
+.rev{border-top:1px solid var(--line);padding:10px 0;font-size:.92rem}
+.hide{display:none!important}
+.pw h2{margin:.2rem 0 .4rem}.pw ul{padding-left:1.2rem;margin:.4rem 0}
+.note{font-size:.78rem;color:var(--muted);margin-top:10px}
+a{color:var(--pri)}
+.stat{display:flex;gap:10px;text-align:center}.stat div{flex:1;background:#F7F5FF;border-radius:12px;padding:10px 4px}.stat b{display:block;font-size:1.3rem;color:var(--pri)}
+</style></head><body><div class="wrap" id="app"></div>
+<script src="gen.js"></script>
+<script>
+'use strict';
+/* ---------- хранилище, статистика ---------- */
+const LS={get(k,d){try{const v=localStorage.getItem('iq_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('iq_'+k,JSON.stringify(v))}catch(e){}}};
+const ZT=(()=>{const A='iq',U='https://silkaalexandr-hub-zubrila-e726.twc1.net/api/ev';let id='';try{id=localStorage.getItem('zt_u')||'';if(!id){id='u'+Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('zt_u',id)}}catch(e){}if(!id)id='u'+Math.random().toString(36).slice(2,14);const P=location.hostname==='appassets.androidplatform.net'?'apk':'web';const sent=new Set();const f=function(e){if(sent.has(e))return;sent.add(e);try{const b=JSON.stringify({a:A,e:e,u:id,p:P});if(navigator.sendBeacon&&navigator.sendBeacon(U,new Blob([b],{type:'text/plain'})))return;fetch(U,{method:'POST',body:b,keepalive:true,headers:{'Content-Type':'text/plain'}}).catch(()=>{})}catch(x){}};try{if(!localStorage.getItem('zt_first_'+A)){localStorage.setItem('zt_first_'+A,'1');f('install')}}catch(e){}f('open');return f})();
+const RATE=(()=>{const K='zr_rate';const g=()=>{try{return JSON.parse(localStorage.getItem(K)||'{}')}catch(e){return {}}};const s=o=>{try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}};window.zRV=function(r){const w=String(r&&r.why||'');const t=g();const e=r&&r.ok?'rate_shown':/Exists/.test(w)?'rate_exists':'rate_fail';if(r&&r.ok||/Exists/.test(w)){t.done=1;s(t)}ZT(e)};return function(){if(!window.ZReview)return;const st=g();if(st.done||(st.n||0)>=3)return;st.n=(st.n||0)+1;s(st);ZT('rate_ask');try{ZReview.ask()}catch(e){}}})();
+/* ---------- доступ: бесплатно 30 заданий тренировки и 1 тест; дальше — разовая покупка в RuStore ---------- */
+const IN_APK=location.hostname==='appassets.androidplatform.net';
+const PRICE=290,RP_ID='iq_life',FREE_TRAIN=30,FREE_TESTS=1,RUSTORE='https://www.rustore.ru/catalog/app/ru.zubrilab.iq';
+const RP=(()=>{const has=!!window.ZRPay,wait={};let av=null;
+  window.zRP=r=>{const f=wait[r.t];delete wait[r.t];if(f)f(r)};
+  const call=(t,arg)=>new Promise(ok=>{wait[t]=ok;try{arg===undefined?ZRPay[t]():ZRPay[t](arg)}catch(e){delete wait[t];ok({t,ok:false,why:'js'})}
+    setTimeout(()=>{if(wait[t]===ok){delete wait[t];ok({t,ok:false,why:'timeout'})}},t==='buy'?900000:15000)});
+  return{has,avail:()=>has?(av||(av=call('avail'))):Promise.resolve({ok:false}),owned:id=>has?call('owned',id):Promise.resolve({ok:false}),buy:id=>call('buy',id)}})();
+const paid=()=>LS.get('paid',false);
+if(RP.has)RP.avail().then(a=>{ZT(a.ok?'rp_avail':'rp_unavail');if(!a.ok||paid())return;RP.owned(RP_ID).then(o=>{if(o.ok){LS.set('paid',true);ZT('rp_restored');home()}})});
+const canTrain=()=>paid()||LS.get('trained',0)<FREE_TRAIN, canTest=()=>paid()||LS.get('tests',[]).length<FREE_TESTS;
+
+const {TYPES,make}=IQGEN; const TN=Object.fromEntries(TYPES.map(t=>[t.id,t.name]));
+const $=id=>document.getElementById(id), A=$('app');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const lvOf=t=>LS.get('lv',{})[t]||1;
+const lvBar=n=>'<span class="lv">'+[1,2,3,4,5,6].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')+'</span>';
+let timerId=null; const stopTimer=()=>{if(timerId){clearInterval(timerId);timerId=null}};
+
+/* ---------- условный балл теста ---------- */
+const W={1:1,2:1.5,3:2,4:2.5,5:3,6:3.5};
+const PLAN_LV=[1,1,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,6,6,6];
+const PLAN_T=['mx','mx','mx','mx','mx','num','num','num','rot','rot','nan','nan','let','let','odd','odd','wan','wodd','calc','calc'];
+const MAXRAW=PLAN_LV.reduce((a,l)=>a+W[l],0);
+/* угадывание наугад (~20% верных) ≈ 70–75, все верно = 145 */
+const score=raw=>Math.max(70,Math.round(70+75*(raw/MAXRAW-0.2)/0.8));
+const TEST_MIN=20;
+
+function chart(h){if(h.length<2)return '';const w=320,H=140,p=18;const xs=h.map((_,i)=>p+i*(w-2*p)/(h.length-1));const lo=Math.min(...h.map(x=>x.s))-5,hi=Math.max(...h.map(x=>x.s))+5;
+  const y=v=>H-p-(v-lo)/(hi-lo)*(H-2*p);const pts=h.map((x,i)=>xs[i].toFixed(1)+','+y(x.s).toFixed(1)).join(' ');
+  return `<svg class="chart" viewBox="0 0 ${w} ${H}"><polyline points="${pts}" fill="none" stroke="#6A50F0" stroke-width="3" stroke-linejoin="round"/>`+h.map((x,i)=>`<circle cx="${xs[i]}" cy="${y(x.s)}" r="4.5" fill="#4B32C8"/><text x="${xs[i]}" y="${y(x.s)-9}" font-size="11" text-anchor="middle" fill="#1F2A44" font-weight="700">${x.s}</text>`).join('')+'</svg>'}
+
+/* ---------- главная ---------- */
+function home(){stopTimer();const h=LS.get('tests',[]);const best=h.length?Math.max(...h.map(x=>x.s)):null,last=h.length?h[h.length-1].s:null,first=h.length?h[0].s:null;
+  const tr=LS.get('trained',0),okc=LS.get('okc',0);
+  A.innerHTML=`<header><div class="logo">IQ</div><h1>Прокачай IQ<small>тренажёр заданий IQ-тестов</small></h1></header>
+  <div class="card">${h.length?`<div class="row" style="align-items:flex-end"><div><div class="muted">Последний тест</div><div class="big">${last}</div></div><div><div class="muted">Лучший</div><div class="big" style="color:var(--ink)">${best}</div></div><div><div class="muted">Рост</div><div class="big delta ${last-first>=0?'up':'dn'}" style="font-size:1.8rem">${last-first>=0?'+':''}${last-first}</div></div></div>${chart(h.slice(-10))}`
+   :`<b style="font-size:1.1rem">Узнай свой стартовый результат</b><p class="muted" style="margin:.4rem 0 0">20 заданий, ${TEST_MIN} минут. Потом тренируйся и проходи тест снова — с каждым разом результат будет выше.</p>`}
+   <div style="margin-top:12px"><button class="btn" id="bTest">${h.length?'Пройти тест ещё раз':'Пройти тест'}</button></div></div>
+  <div class="card"><div class="top"><b>Тренировка</b><span class="muted">решено: ${tr}${tr?` · верно ${Math.round(100*okc/tr)}%`:''}</span></div>
+   <button class="btn acc" id="bMix">Смешанная тренировка · 10 заданий</button>
+   <p class="muted" style="margin:.8rem 0 .5rem">Или выбери тип — сложность подстраивается под тебя:</p>
+   <div class="types">${TYPES.map(t=>`<button class="type" data-t="${t.id}"><b>${t.name}</b><span>${t.sub}</span><br>${lvBar(lvOf(t.id))}</button>`).join('')}</div></div>
+  <div class="card"><b>Как это работает</b><ul class="muted" style="padding-left:1.1rem;margin:.5rem 0 0">
+   <li>В IQ-тестах повторяются одни и те же типы задач. Кто знает их закономерности, решает быстрее и точнее.</li>
+   <li>После каждого задания — разбор: какое правило здесь спрятано.</li>
+   <li>Сложность растёт: 2 верных ответа подряд — уровень выше, ошибка — ниже.</li>
+   <li>Задания каждый раз новые, их бесконечно много — выучить ответы наизусть нельзя, тренируется сам навык.</li></ul>
+   <p class="note">Балл теста — условная оценка в стиле IQ по заданиям этого приложения, а не официальный или медицинский тест интеллекта.</p></div>
+  ${paid()?'':`<p class="muted" style="text-align:center">Бесплатно: ${FREE_TRAIN} заданий тренировки и ${FREE_TESTS} тест. <a href="#" id="bPw">Полная версия — ${PRICE} ₽ навсегда</a></p>`}
+  <p class="muted" style="text-align:center"><a href="https://zubrilab.ru/oferta.html">Оферта</a> · <a href="https://zubrilab.ru/privacy.html">Конфиденциальность</a> · support@zubrilab.ru</p>`;
+  $('bTest').onclick=()=>canTest()?startTest():paywall('test');
+  $('bMix').onclick=()=>canTrain()?startTrain(null):paywall('train');
+  A.querySelectorAll('.type').forEach(b=>b.onclick=()=>canTrain()?startTrain(b.dataset.t):paywall('train'));
+  if($('bPw'))$('bPw').onclick=e=>{e.preventDefault();paywall('link')};
+  window.scrollTo(0,0)}
+
+/* ---------- показ задания ---------- */
+function render(t,head,onAns){
+  const g3=t.opts.length>4&&t.opts[0].svg?' g3':t.opts.length===5?' g3':'';
+  A.innerHTML=head+`<div class="card"><div class="q">${esc(t.q)}</div>${t.big?`<div class="seq">${esc(t.big)}</div>`:''}${t.fig||''}
+   <div class="opts${g3}">${t.opts.map((o,i)=>`<button class="opt" data-i="${i}">${o.svg||esc(o.t)}</button>`).join('')}</div><div id="after"></div></div>`;
+  const bs=[...A.querySelectorAll('.opt')];bs.forEach(b=>b.onclick=()=>{bs.forEach(x=>x.onclick=null);onAns(+b.dataset.i,bs)});
+  window.scrollTo(0,0)}
+
+/* ---------- тренировка ---------- */
+function startTrain(type){ZT('train_start');const S={type,i:0,n:10,ok:0};nextTrain(S)}
+function pickType(){const lv=LS.get('lv',{});const ts=TYPES.map(t=>t.id);// чаще то, где уровень ниже
+  const w=ts.map(t=>7-(lv[t]||1));let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<ts.length;i++){r-=w[i];if(r<=0)return ts[i]}return ts[0]}
+function nextTrain(S){if(S.i>=S.n)return trainDone(S);if(!canTrain())return paywall('train');
+  const type=S.type||pickType(),L=lvOf(type);const t=make(type,L);const t0=Date.now();
+  const head=`<div class="top"><button class="x" id="bX">✕</button><span class="badge">${TN[type]}</span><span class="badge y">ур. ${L}</span></div><div class="prog"><i style="width:${100*S.i/S.n}%"></i></div>`;
+  render(t,head,(i,bs)=>{const ok=i===t.ans;bs[t.ans].classList.add('ok');if(!ok)bs[i].classList.add('bad');
+    LS.set('trained',LS.get('trained',0)+1);if(ok){S.ok++;LS.set('okc',LS.get('okc',0)+1)}
+    const lv=LS.get('lv',{}),st=LS.get('st',{});if(ok){st[type]=(st[type]||0)+1;if(st[type]>=2&&(lv[type]||1)<6){lv[type]=(lv[type]||1)+1;st[type]=0}}else{st[type]=0;lv[type]=Math.max(1,(lv[type]||1)-1)}LS.set('lv',lv);LS.set('st',st);
+    const sec=Math.round((Date.now()-t0)/1000);
+    $('after').innerHTML=`<div class="why"><b class="${ok?'okt':'badt'}">${ok?'Верно!':'Неверно.'}</b> <span class="muted">${sec} с</span><br>${esc(t.why)}</div><div style="margin-top:12px"><button class="btn" id="bN">${S.i+1<S.n?'Дальше':'Итоги'}</button></div>`;
+    $('bN').onclick=()=>{S.i++;nextTrain(S)};$('bN').scrollIntoView({block:'nearest',behavior:'smooth'})});
+  $('bX').onclick=home}
+function trainDone(S){ZT('train_done');const n=(LS.get('sess',0)||0)+1;LS.set('sess',n);
+  A.innerHTML=`<div class="card res"><div class="muted">Тренировка завершена</div><div class="big">${S.ok}/${S.n}</div><p>${S.ok>=8?'Отлично! Сложность растёт.':S.ok>=5?'Хорошо. Разборы ошибок — главное в тренировке.':'Не страшно: перечитай разборы, на следующей тренировке будет легче.'}</p>
+   <div class="row"><button class="btn sec" id="bH">На главную</button><button class="btn" id="bA">Ещё 10</button></div></div>`;
+  $('bH').onclick=home;$('bA').onclick=()=>canTrain()?startTrain(S.type):paywall('train');if(n===3||n===8)setTimeout(RATE,800)}
+
+/* ---------- тест ---------- */
+function startTest(){ZT('test_start');const types=PLAN_T.slice().sort(()=>Math.random()-.5);
+  const T={items:PLAN_LV.map((L,i)=>make(types[i],L)),i:0,ans:[],end:Date.now()+TEST_MIN*60000};
+  timerId=setInterval(()=>{const left=T.end-Date.now();const el=$('tm');if(left<=0){stopTimer();testDone(T);return}if(el)el.textContent=fmt(left)},500);nextTest(T)}
+const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function nextTest(T){if(T.i>=T.items.length){stopTimer();return testDone(T)}const t=T.items[T.i];
+  const head=`<div class="top"><button class="x" id="bX">✕</button><span class="badge">Тест · ${T.i+1}/20</span><span class="timer" id="tm">${fmt(T.end-Date.now())}</span></div><div class="prog"><i style="width:${100*T.i/20}%"></i></div>`;
+  render(t,head,(i,bs)=>{bs[i].classList.add('sel');T.ans[T.i]=i;setTimeout(()=>{T.i++;nextTest(T)},250)});
+  $('after').innerHTML='<p class="muted" style="text-align:center;margin:.8rem 0 0">Разбор всех ответов — после теста. <a href="#" id="bSk">Пропустить</a></p>';
+  $('bSk').onclick=e=>{e.preventDefault();T.ans[T.i]=-1;T.i++;nextTest(T)};
+  $('bX').onclick=()=>{if(confirmQuit())home()}}
+function confirmQuit(){stopTimer();return true}
+function testDone(T){stopTimer();let raw=0,ok=0;T.items.forEach((t,i)=>{if(T.ans[i]===t.ans){raw+=W[t.level];ok++}});const s=score(raw);
+  const h=LS.get('tests',[]);const prev=h.length?h[h.length-1].s:null;h.push({s,ok,d:Date.now()});LS.set('tests',h);ZT('test_done');if(h.length===2)ZT('test_2');
+  const best=Math.max(...h.map(x=>x.s));
+  const rev=T.items.map((t,i)=>T.ans[i]===t.ans?'':`<div class="rev"><b>${i+1}. ${TN[t.type]}</b> · ур. ${t.level}<br>${t.big?esc(t.big.replace(/\n/g,'  ·  '))+'<br>':''}${t.opts[t.ans].t!==undefined?'Верный ответ: <b>'+esc(t.opts[t.ans].t)+'</b>. ':''}<span class="muted">${esc(t.why)}</span></div>`).join('');
+  A.innerHTML=`<div class="card res"><div class="muted">Условный балл</div><div class="big">${s}</div>
+   ${prev!==null?`<p class="delta ${s>=prev?'up':'dn'}">${s>=prev?'+':''}${s-prev} к прошлому тесту${s>=best&&h.length>1?' · новый рекорд!':''}</p>`:'<p>Это твоя точка отсчёта. Потренируйся несколько дней и пройди тест снова.</p>'}
+   <p class="muted">Верно ${ok} из 20</p>${chart(h.slice(-10))}
+   <div class="row"><button class="btn sec" id="bH">На главную</button><button class="btn acc" id="bT">Тренироваться</button></div>
+   <p class="note">Условная оценка по заданиям этого приложения, не официальный тест интеллекта.</p></div>
+   ${rev?`<div class="card"><b>Разбор ошибок</b>${rev}</div>`:'<div class="card"><b>Без единой ошибки!</b></div>'}`;
+  $('bH').onclick=home;$('bT').onclick=()=>canTrain()?startTrain(null):paywall('train');window.scrollTo(0,0);if(h.length===2)setTimeout(RATE,1200)}
+
+/* ---------- полная версия ---------- */
+function paywall(why){stopTimer();ZT('paywall');
+  A.innerHTML=`<div class="top"><button class="x" id="bX">✕</button><span></span><span></span></div><div class="card pw"><h2>Полная версия</h2>
+   <p>${why==='test'?'Бесплатный тест уже пройден.':why==='train'?`Бесплатные ${FREE_TRAIN} заданий решены.`:''} Открой всё навсегда:</p>
+   <ul><li>тренировки без ограничений — все 9 типов заданий и 6 уровней сложности</li><li>тест сколько угодно раз и график роста результата</li><li>разбор каждой ошибки</li></ul>
+   <button class="btn acc" id="bBuy">${IN_APK?`Открыть всё — ${PRICE} ₽ навсегда`:'Открыть в RuStore'}</button>
+   <p class="muted" style="text-align:center;margin:.6rem 0 0">${IN_APK?'Один платёж, без подписки. Оплата через RuStore: карта, СБП, SberPay. Покупка привязана к аккаунту RuStore и восстанавливается сама.':`Полная версия в приложении — ${PRICE} ₽ навсегда.`}</p>
+   <p id="pm" class="muted" style="text-align:center"></p>
+   <p class="note">Оплачивая, ты принимаешь условия <a href="https://zubrilab.ru/oferta.html">оферты</a>.</p></div>`;
+  $('bX').onclick=home;
+  $('bBuy').onclick=async()=>{if(!IN_APK){ZT('web_to_rustore');location.href=RUSTORE;return}
+    const pm=t=>{$('pm').textContent=t};if(!(await RP.avail()).ok){pm('Оплата через RuStore сейчас недоступна. Обнови приложение RuStore и попробуй ещё раз.');return}
+    ZT('rp_start');pm('Открываю оплату RuStore…');const r=await RP.buy(RP_ID);
+    if(r.ok){LS.set('paid',true);ZT('rp_ok');ZT('paid');home()}else{ZT(r.cancel?'rp_cancel':'rp_fail');pm(r.cancel?'Оплата отменена. Можно попробовать ещё раз.':'Оплата не прошла. Попробуй ещё раз.')}}}
+home();
+</script></body></html>
