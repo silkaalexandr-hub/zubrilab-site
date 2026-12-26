@@ -661,11 +661,11 @@ const RATE=(()=>{const K='zr_rate';const g=()=>{try{return JSON.parse(localStora
 /* ---------- доступ: демо-урок → 7 дней с привязкой карты (CloudPayments) → подписка / навсегда ---------- */
 const API='https://silkaalexandr-hub-zubrila-e726.twc1.net';
 const CP_PUBLIC_ID='pk_7f712dd7d48796ce7d6c9a655dd57';
-const SALE=(t=>t>=Date.parse('2026-12-29T00:00:00+03:00')&&t<Date.parse('2027-02-01T00:00:00+03:00'))(Date.now()); /* новогодняя скидка: как акция ny2027 в RuStore */
+const SALE=false; /* новогодняя скидка: как акция ny2027 в RuStore */
 /* С 1 февраля 2027 в приложении из RuStore: подписка (месяц 199 ₽ / год 990 ₽) рядом с «навсегда» 1 490 ₽,
    бесплатно — первые 500 слов. На сайте всё по-прежнему: «навсегда» 490 ₽ через CloudPayments. */
 const IN_APK=location.hostname==='appassets.androidplatform.net';
-const SUBS=IN_APK&&Date.now()>=Date.parse('2027-02-01T00:00:00+03:00');
+const SUBS=IN_APK; /* подписка включена сразу (решение 26.12.2026) */
 const FREE_WORDS=500, SUB_IDS=['zubrila_sub_year','zubrila_sub_month'];
 function wordsInWork(){let n=0;for(const k in W)n++;return n}
 const PRICE_SUB=199, PRICE_LIFE=SALE?390:490;

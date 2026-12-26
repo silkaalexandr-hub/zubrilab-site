@@ -672,7 +672,7 @@ const RATE=(()=>{const K='zr_rate';const g=()=>{try{return JSON.parse(localStora
 /* ---------- доступ: демо-урок → 7 дней с привязкой карты (CloudPayments) → подписка / навсегда ---------- */
 const API='https://silkaalexandr-hub-zubrila-e726.twc1.net';
 const CP_PUBLIC_ID='pk_7f712dd7d48796ce7d6c9a655dd57';
-const SALE=(t=>t>=Date.parse('2026-12-29T00:00:00+03:00')&&t<Date.parse('2027-02-01T00:00:00+03:00'))(Date.now()); /* новогодняя скидка: как акция ny2027 в RuStore */
+const SALE=false; /* новогодняя скидка: как акция ny2027 в RuStore */
 const PRICE_SUB=199, PRICE_LIFE=SALE?390:490;
 function access(){try{return JSON.parse(LS.get('zb_access')||'{}')||{}}catch(e){return{}}}
 function saveAccess(a){LS.set('zb_access',JSON.stringify(a))}
