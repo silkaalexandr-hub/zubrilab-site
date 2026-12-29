@@ -523,7 +523,7 @@ function profileView(first){
         <button data-v="0" aria-pressed="${!t.above}">До 1000 В</button>
         <button data-v="1" aria-pressed="${t.above}">До и выше 1000 В</button></div></div>
       ${(()=>{const av=specAvail(t);return av.length?`<div class="card"><h2>Специальные разделы</h2><p class="small">Отметьте, только если это указано в вашей области проверки</p>
-        <div class="seg" style="grid-template-columns:1fr 1fr;margin-top:10px">${SPECS.filter(x=>av.includes(x[0])).map(([k,n])=>`<button data-sp="${k}" aria-pressed="${t.spec.includes(k)}">${t.spec.includes(k)?'✓ ':''}${esc(n)}<small>${baseQs(t).filter(q=>q.spec===k).length} ${pl(baseQs(t).filter(q=>q.spec===k).length,'вопрос','вопроса','вопросов')}</small></button>`).join('')}</div></div>`:''})()}
+        <div class="seg" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin-top:10px">${SPECS.filter(x=>av.includes(x[0])).map(([k,n])=>`<button data-sp="${k}" aria-pressed="${t.spec.includes(k)}">${t.spec.includes(k)?'✓ ':''}${esc(n)}<small>${baseQs(t).filter(q=>q.spec===k).length} ${pl(baseQs(t).filter(q=>q.spec===k).length,'вопрос','вопроса','вопросов')}</small></button>`).join('')}</div></div>`:''})()}
       <button class="btn" id="ok">${first?'Начать':'Сохранить'}</button>
       <p class="foot">Приложение не является официальным ресурсом Ростехнадзора.</p></main>`;
     document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{t.group=b.dataset.g;draw()});
