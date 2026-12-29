@@ -156,7 +156,7 @@ const PRICE=490, FREE_EXAMS=2;
 const FREE_Q_MAX=40;      // не больше 40 разных вопросов…
 const FREE_Q_SHARE=0.5;   // …и не больше половины вопросов, доступных по группе, напряжению и направлению
 const TICKET_SIZE=10;     // вопросов в учебном билете
-const WEAK_MIN=5;         // тема «слабая», только если в ней не меньше 5 ответов
+const WEAK_MIN=5, WEAK_PCT=0.8;         // тема «слабая», только если в ней не меньше 5 ответов
 const APP_V='95';
 const API='https://silkaalexandr-hub-zubrila-e726.twc1.net';
 const CP_PUBLIC_ID='pk_7f712dd7d48796ce7d6c9a655dd57';
@@ -411,7 +411,7 @@ function topicsView(){
   const ts=topics(), k=pkey();
   $('#root').innerHTML=bar('Темы')+`<main>
     <div class="card"><p>${esc(profLabel())}. Вопросы по разделам правил.${unlimited()?'':' Бесплатно: пояснения к '+freeLimit()+' вопросам, осталось '+limitLeft()+'.'}</p></div>
-    ${ts.map((t,i)=>{const st=drillStatus(k+'|s'+t.t,t.ids);return `<button class="act" data-s="${i}"><span class="ic">📚</span><span class="tx"><b>${esc(t.t)}</b><span>${t.ids.length} вопросов · ${esc(st.txt)}</span></span></button>`}).join('')}
+    ${ts.map((t,i)=>{const n=t.ids.filter(id=>P.stats[id]).length;return `<button class="act" data-s="${i}"><span class="ic">📚</span><span class="tx"><b>${esc(t.t)}</b><span>Отвечено ${n} из ${t.ids.length}</span></span></button>`}).join('')}
   </main>`;
   document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const t=ts[+b.dataset.s];go({v:'drill',key:k+'|s'+t.t,ids:t.ids,title:t.t,kind:'topic'})});
 }
@@ -454,20 +454,27 @@ function drillDone(s,list,st){
   $('#again').onclick=()=>{st.a={};st.i=0;tkSave();s.i=0;render()};
   $('#hm').onclick=home;
 }
+/* выделяем найденное (norm не меняет длину строки, поэтому позиции совпадают) */
+function hl(str,t){str=String(str);if(!t||/^\d+$/.test(t))return esc(str);const n=norm(str);let out='',i=0,j;
+  while((j=n.indexOf(t,i))>=0){out+=esc(str.slice(i,j))+'<mark style="background:var(--volt);color:var(--volt-ink);border-radius:3px;padding:0 1px">'+esc(str.slice(j,j+t.length))+'</mark>';i=j+t.length}
+  return out+esc(str.slice(i))}
 function searchView(s){
   const qs=questions(), raw=(s.q||'').trim(), t=norm(raw);
   let res=[];
   if(t.length>=2||/^\d+$/.test(t)){
     const num=/^\d+$/.test(t)?+t:null;
-    res=qs.filter(q=>num!=null?(q.n===num||norm(q.text).includes(t)):(norm(q.text).includes(t)||q.options.some(o=>norm(o).includes(t))||norm(q.id).includes(t))).slice(0,50);
+    const main=q=>norm(q.text).includes(t)||norm(q.options[q.correct]).includes(t);
+    res=qs.filter(q=>num!=null?(q.n===num||norm(q.text).includes(t)):(norm(q.text).includes(t)||q.options.some(o=>norm(o).includes(t))||norm(q.id).includes(t)));
+    if(num==null){const inQ=q=>norm(q.text).includes(t);res=res.filter(inQ).concat(res.filter(q=>!inQ(q)&&main(q)),res.filter(q=>!main(q)))}else res=res.filter(q=>q.n===num).concat(res.filter(q=>q.n!==num));
+    res=res.slice(0,50);
   }
   $('#root').innerHTML=bar('Поиск')+`<main>
     <label class="fld">Слово, часть слова или номер вопроса<input class="inp" id="sq" type="search" value="${esc(raw)}" placeholder="Например: заземление или 19" autocomplete="off"></label>
     <p class="small">${raw?(res.length?'Найдено: '+res.length+(res.length===50?' (показаны первые 50)':''):'Ничего не нашли. Попробуйте другое слово.'):'Ищем среди '+qs.length+' вопросов вашей группы.'}</p>
     <div class="rlist">${res.map(q=>`<div class="card ritem">
       <div class="meta"><span class="tag">${esc(q.topic)}</span><span>вопрос № ${q.n}</span></div>
-      <p class="q">${esc(q.text)}</p>
-      <p class="a right"><b>✓ Правильно:</b> ${esc(q.options[q.correct])}</p>
+      <p class="q">${hl(q.text,t)}</p>
+      <p class="a right"><b>✓ Правильно:</b> ${hl(q.options[q.correct],t)}</p>
       ${canExpl(q)?explBlock(q,null):'<p class="small">Пояснение доступно в полной версии.</p>'}</div>`).join('')}</div>
   </main>`;
   bindBack();
@@ -479,15 +486,15 @@ function statsView(){
   for(const q of qs){const x=P.stats[q.id];if(!x)continue;r+=x[0];w+=x[1];if(!by.has(q.topic))by.set(q.topic,{t:q.topic,r:0,w:0,ids:[]});const b=by.get(q.topic);b.r+=x[0];b.w+=x[1]}
   for(const q of qs)if(by.has(q.topic))by.get(q.topic).ids.push(q.id);
   const done=qs.filter(seen).length, pct=r+w?Math.round(r/(r+w)*100):null;
-  const weak=[...by.values()].filter(b=>b.r+b.w>=WEAK_MIN).sort((a,b)=>a.r/(a.r+a.w)-b.r/(b.r+b.w)).slice(0,3);
+  const weak=[...by.values()].filter(b=>b.r+b.w>=WEAK_MIN&&b.r/(b.r+b.w)<WEAK_PCT).sort((a,b)=>a.r/(a.r+a.w)-b.r/(b.r+b.w)).slice(0,3);
   const ex=LS.get('exh',[]).slice(-5).reverse();
   const d=t=>new Date(t).toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
   $('#root').innerHTML=bar('Статистика')+`<main>
     <div class="card"><h2>Пройдено ${done} из ${qs.length}</h2><div class="pbar"><i style="width:${qs.length?done/qs.length*100:0}%"></i></div>
       <p class="small">${esc(profLabel())}</p></div>
     <div class="card"><h2>Верных ответов: ${pct==null?'пока нет данных':pct+'%'}</h2><p class="small">${r+w?'Всего ответов: '+(r+w)+', из них верных '+r:'Ответьте на несколько вопросов в обучении, билетах или темах.'}</p></div>
-    <div class="card"><h2>Последние экзамены</h2>${ex.length?`<ul class="feat" style="list-style:none">${ex.map(x=>`<li style="display:block">${x.ok?'<b style="color:var(--good)">Сдан</b>':'<b style="color:var(--bad)">Не сдан</b>'} · ошибок ${x.e} из ${x.n} · ${d(x.t)}</li>`).join('')}</ul>`:`<p class="small">${P.done?'Сдано '+P.passed+' из '+P.done+'. Подробные результаты появятся после следующего экзамена.':'Экзаменов ещё не было.'}</p>`}</div>
-    <div class="card"><h2>Слабые темы</h2>${weak.length?weak.map((b,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px"><span>${esc(b.t)} — ${Math.round(b.r/(b.r+b.w)*100)}% верных</span><button class="btn sec" data-w="${i}" style="width:auto;min-height:44px">Тренировать</button></div>`).join(''):`<p class="small">Тема попадёт сюда, когда в ней будет не меньше ${WEAK_MIN} ответов.</p>`}</div>
+    <div class="card"><h2>Последние экзамены</h2>${ex.length?`<ul style="list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px">${ex.map(x=>`<li>${x.ok?'<b style="color:var(--good)">✓ Сдан</b>':'<b style="color:var(--bad)">✗ Не сдан</b>'} · ошибок ${x.e} из ${x.n} · ${d(x.t)}</li>`).join('')}</ul>`:`<p class="small">${P.done?'Сдано '+P.passed+' из '+P.done+'. Подробные результаты появятся после следующего экзамена.':'Экзаменов ещё не было.'}</p>`}</div>
+    <div class="card"><h2>Слабые темы</h2>${weak.length?weak.map((b,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px"><span>${esc(b.t)} — ${Math.round(b.r/(b.r+b.w)*100)}% верных</span><button class="btn sec" data-w="${i}" style="width:auto;min-height:44px">Тренировать</button></div>`).join(''):`<p class="small">Слабых тем пока нет</p>`}</div>
     <p class="foot">Статистика помогает понять, что повторить. Результат на настоящей проверке знаний она не гарантирует.</p>
   </main>`;
   bindBack();
