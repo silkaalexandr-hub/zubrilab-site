@@ -114,7 +114,7 @@ footer .row{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwe
       <div class="cta">
         <a class="btn" href="/app/">Бесплатный урок · 5 минут</a>
         <a href="#how" style="font-weight:600">Как это работает</a>
-        <span class="soon">Без карты и регистрации. Понравится — полный доступ навсегда за 490 ₽.<br>Приложение для Android — скоро в RuStore.</span>
+        <span class="soon">Без карты и регистрации. Понравится — полный доступ навсегда за 490 ₽.<br>Приложение для Android — <a href="https://www.rustore.ru/catalog/app/ru.zubrilab.app" rel="noopener">в RuStore</a>.</span>
       </div>
     </div>
     <div class="phone" role="img" aria-label="Экран приложения: русское слово и три английских варианта">
@@ -195,6 +195,7 @@ footer .row{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwe
 </div>
 <script>/* новогодняя скидка 29.12.2026–31.01.2027 (МСК), как акция ny2027 в RuStore */
 (function(){var t=Date.now();if(t<Date.parse('2026-12-29T00:00:00+03:00')||t>=Date.parse('2027-02-01T00:00:00+03:00'))return;
+document.querySelectorAll('.plan .btn').forEach(function(e){if(e.textContent.trim()==='Купить за 490 ₽')e.textContent='Купить за 390 ₽'});
 document.querySelectorAll('.plan .sum').forEach(function(e){if(e.textContent.trim()==='490 ₽')e.innerHTML='390 ₽ <s style="opacity:.6;font-size:.7em">490 ₽</s>'});
 document.querySelectorAll('.soon').forEach(function(e){e.innerHTML=e.innerHTML.replace('навсегда за 490 ₽.','навсегда за 390 ₽ вместо 490 ₽ — новогодняя скидка до 31 января.')})})();</script>
 </body>
