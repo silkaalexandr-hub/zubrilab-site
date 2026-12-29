@@ -148,7 +148,7 @@ try{if(localStorage.getItem("eb_terms")==null){const apk=location.hostname==="ap
 
 <script>
 /* анонимная статистика шагов (без имён и почты): server/stats.js */
-const ZT=(()=>{const A='elbez',U='https://silkaalexandr-hub-zubrila-e726.twc1.net/api/ev';let id='';try{id=localStorage.getItem('zt_u')||'';if(!id){id='u'+Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('zt_u',id)}}catch(e){}if(!id)id='u'+Math.random().toString(36).slice(2,14);const P=location.hostname==='appassets.androidplatform.net'?'apk':'web';const sent=new Set();const f=function(e){if(sent.has(e))return;sent.add(e);try{const s=localStorage.getItem('zt_src');if(s&&e.indexOf(s+'_')!==0&&e.indexOf('ref_')!==0){const x=s+'_'+e;if(x.length<=24)f(x)}}catch(x){}Q.push({a:A,e:e,u:id,p:P,v:'96'});fl()};/* очередь: событие удаляется только после ответа сервера, без интернета ждёт (до 200 штук) */const QK='zt_q';let Q=[];try{Q=JSON.parse(localStorage.getItem(QK)||'[]')||[]}catch(x){Q=[]}let busyQ=false;const keep=()=>{try{localStorage.setItem(QK,JSON.stringify(Q.slice(-200)))}catch(x){}};const fl=()=>{keep();if(busyQ||!Q.length||navigator.onLine===false)return;busyQ=true;const it=Q[0];fetch(U,{method:'POST',mode:'no-cors',body:JSON.stringify(it),keepalive:true,headers:{'Content-Type':'text/plain'}}).then(()=>{busyQ=false;Q.shift();keep();fl()}).catch(()=>{busyQ=false})};addEventListener('online',fl);setTimeout(fl,1500);window.zRefGot=function(r){try{r=String(r||'').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,20);if(!r||localStorage.getItem('zt_src'))return;const s=r.indexOf('vk')===0?'vk':'rs';localStorage.setItem('zt_src',s);f(s+'_install');f('ref_'+r)}catch(x){}};try{if(window.ZRef&&ZRef.get)setTimeout(()=>window.zRefGot(ZRef.get()),0)}catch(e){}try{if(!localStorage.getItem('zt_first_'+A)){localStorage.setItem('zt_first_'+A,'1');f('install')}}catch(e){}f('open');return f})();
+const ZT=(()=>{const A='elbez',U='https://silkaalexandr-hub-zubrila-e726.twc1.net/api/ev';let id='';try{id=localStorage.getItem('zt_u')||'';if(!id){id='u'+Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('zt_u',id)}}catch(e){}if(!id)id='u'+Math.random().toString(36).slice(2,14);const P=location.hostname==='appassets.androidplatform.net'?'apk':'web';const sent=new Set();const BOT=P==='web'&&(()=>{try{if(localStorage.getItem('zt_human'))return false}catch(e){}return navigator.webdriver===true||/bot|crawl|spider|slurp|yandex|google|bing|mail\.ru|headless|lighthouse|preview|pingdom|phantom/i.test(navigator.userAgent)})();const f=function(e){if(BOT||sent.has(e))return;sent.add(e);try{const s=localStorage.getItem('zt_src');if(s&&e.indexOf(s+'_')!==0&&e.indexOf('ref_')!==0){const x=s+'_'+e;if(x.length<=24)f(x)}}catch(x){}Q.push({a:A,e:e,u:id,p:P,v:'96'});fl()};/* очередь: событие удаляется только после ответа сервера, без интернета ждёт (до 200 штук) */const QK='zt_q';let Q=[];try{Q=JSON.parse(localStorage.getItem(QK)||'[]')||[]}catch(x){Q=[]}let busyQ=false;const keep=()=>{try{localStorage.setItem(QK,JSON.stringify(Q.slice(-200)))}catch(x){}};const fl=()=>{keep();if(busyQ||!Q.length||navigator.onLine===false)return;busyQ=true;const it=Q[0];fetch(U,{method:'POST',mode:'no-cors',body:JSON.stringify(it),keepalive:true,headers:{'Content-Type':'text/plain'}}).then(()=>{busyQ=false;Q.shift();keep();fl()}).catch(()=>{busyQ=false})};addEventListener('online',fl);setTimeout(fl,1500);window.zRefGot=function(r){try{r=String(r||'').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,20);if(!r||localStorage.getItem('zt_src'))return;const s=r.indexOf('vk')===0?'vk':'rs';localStorage.setItem('zt_src',s);f(s+'_install');f('ref_'+r)}catch(x){}};try{if(window.ZRef&&ZRef.get)setTimeout(()=>window.zRefGot(ZRef.get()),0)}catch(e){}try{if(!localStorage.getItem('zt_first_'+A)){localStorage.setItem('zt_first_'+A,'1');f('install')}}catch(e){}f('open');return f})();
 /* оценка в RuStore (SDK «Оценки и отзывы», android ZReview): web/track.py rate_snippet */
 const RATE=(()=>{const K='zr_rate';const g=()=>{try{return JSON.parse(localStorage.getItem(K)||'{}')}catch(e){return {}}};const s=o=>{try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}};window.zRV=function(r){const w=String(r&&r.why||'');const t=g();const e=r&&r.ok?'rate_shown':/Exists/.test(w)?'rate_exists':/Limit/.test(w)?'rate_limit':/NotInstalled|Outdated/.test(w)?'rate_norustore':/Unauthorized/.test(w)?'rate_noauth':'rate_fail';if(r&&r.ok||/Exists/.test(w)){t.done=1;s(t)}if(typeof ZT==='function')ZT(e)};return function(){if(!window.ZReview)return;const st=g();if(st.done||(st.n||0)>=3)return;st.n=(st.n||0)+1;s(st);if(typeof ZT==='function')ZT('rate_ask');try{ZReview.ask()}catch(e){}}})();
 /* ================= данные ================= */
@@ -260,7 +260,7 @@ function loadCP(){if(window.cp)return Promise.resolve();if(cpLoaded)return cpLoa
   cpLoaded=new Promise((ok,bad)=>{const s=document.createElement('script');s.src='https://widget.cloudpayments.ru/bundles/cloudpayments.js';s.onload=ok;s.onerror=()=>{cpLoaded=null;bad(new Error('widget'))};document.head.appendChild(s)});return cpLoaded}
 function receipt(label,price){return{Items:[{label,price,quantity:1,amount:price,vat:null,method:4,object:4}],taxationSystem:1,isBso:false,amounts:{electronic:price}}}
 async function payLife(id){
-  await loadCP();ZT('cp_open');
+  await loadCP();ZT('cp_open');{const sf=LS.get('seo_from','');if(sf)ZT('cp_seo_'+sf)};
   return new Promise((ok,bad)=>{new cp.CloudPayments({language:'ru-RU'}).pay('charge',{
     publicId:CP_PUBLIC_ID,description:'Билеты по электробезопасности: полный доступ навсегда',amount:PRICE,currency:'RUB',
     invoiceId:'life:'+id,accountId:id,requireEmail:true,skin:'classic',
@@ -566,7 +566,7 @@ function payView(s){
   bindBack();
   const pm=(t,ok)=>{const m=$('#pm');m.textContent=t;m.className='msg '+(ok?'ok':'err')};
   const busy=b=>document.querySelectorAll('main button').forEach(x=>x.disabled=b);
-  const after=async(tries,fail)=>{pm('Проверяю оплату…',true);for(let i=0;i<(tries||6);i++){try{const j=await checkAccess(deviceId());if(j.active){ZT('paid');ZT('paid_rub_'+PRICE);pm(IN_APP?'Готово! Полный доступ открыт.':'Готово! Полный доступ открыт. Если поставите приложение из RuStore — нажмите там «Уже покупали? Восстановить доступ» и введите эту же почту.',true);setTimeout(home,IN_APP?900:8000);return}}catch(e){}await new Promise(r=>setTimeout(r,2500))}pm(fail||'Оплата пока не подтвердилась. Нажмите «Я уже оплатил» через минуту или напишите на '+SUPPORT)};
+  const after=async(tries,fail)=>{pm('Проверяю оплату…',true);for(let i=0;i<(tries||6);i++){try{const j=await checkAccess(deviceId());if(j.active){ZT('paid');ZT('paid_rub_'+PRICE);{const sf=LS.get('seo_from','');if(sf)ZT('paid_seo_'+sf)};pm(IN_APP?'Готово! Полный доступ открыт.':'Готово! Полный доступ открыт. Если поставите приложение из RuStore — нажмите там «Уже покупали? Восстановить доступ» и введите эту же почту.',true);setTimeout(home,IN_APP?900:8000);return}}catch(e){}await new Promise(r=>setTimeout(r,2500))}pm(fail||'Оплата пока не подтвердилась. Нажмите «Я уже оплатил» через минуту или напишите на '+SUPPORT)};
   const T=e=>{if(typeof ZT==='function')ZT(e)};
   if(IN_APP)RP.avail().then(a=>{const f=document.querySelector('main .foot');if(a.ok&&f)f.firstChild.textContent='Оплата через RuStore: карта, СБП, SberPay. Оплачивая, вы принимаете условия '});
   /* цена — из RuStore; пока не пришла, старую не показываем */
@@ -634,11 +634,21 @@ function aboutView(s){
 let SPN=false;
 function specMigrate(){const p=P.profile;if(!p||Array.isArray(p.spec))return;
   p.spec=[];save();if(specAvail(p).length&&!LS.get('spec_note',0)){LS.set('spec_note',1);SPN=true;ZT('spec_note')}}
+/* сайт: вход со страниц-тестов /elbez/<группа>/ — ?area=prom|nonprom&g=II..V&v=0|1[&t=номер билета с 0][&pay=1]&from=код страницы */
+function seoEntry(){if(IN_APP)return;let u;try{u=new URLSearchParams(location.search)}catch(e){return}
+  const area=u.get('area'),g=u.get('g');if(!area||!g||!BANK.areas.some(a=>a.id===area)||!GROUPS.includes(g))return;
+  const v=u.get('v')==='1',old=P.profile;
+  P.profile={area,group:g,above:v,spec:old&&old.area===area&&old.group===g&&old.above===v&&Array.isArray(old.spec)?old.spec:[]};save();
+  const from=String(u.get('from')||'').replace(/[^a-z0-9]/g,'').slice(0,4);if(from){LS.set('seo_from',from);ZT('seo_in_'+from)}
+  try{history.replaceState(null,'',location.pathname)}catch(e){}
+  render();
+  if(u.get('pay')==='1'){go({v:'pay',src:'seo',reason:''});return}
+  const t=parseInt(u.get('t'),10),ts=tickets();if(t>=0&&ts[t])go({v:'drill',key:tkey()+'|t'+t,ids:ts[t],title:'Билет '+(t+1),kind:'ticket'})}
 /* ================= запуск ================= */
 if(premium())ZT('open_'+access().plan);
 if(LS.get('newv',0)===1){LS.set('newv',2);ZT('nv_install')}
 ZT('ver_'+APP_V+(OLD?'_old':'_new'));
-fetch('bank.json?v=2026-09-01-777-spec96').then(r=>r.json()).then(b=>{BANK=b;specMigrate();render()}).catch(()=>{$('#root').innerHTML='<main><div class="card"><h2>Не удалось загрузить вопросы</h2><p>Обновите страницу.</p></div></main>'});
+fetch('bank.json?v=2026-09-01-777-spec96').then(r=>r.json()).then(b=>{BANK=b;specMigrate();render();seoEntry()}).catch(()=>{$('#root').innerHTML='<main><div class="card"><h2>Не удалось загрузить вопросы</h2><p>Обновите страницу.</p></div></main>'});
 </script>
 
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
