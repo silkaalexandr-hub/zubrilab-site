@@ -62,6 +62,8 @@ main{max-width:720px;margin:0 auto;padding-block:16px 120px;padding-left:max(16p
 .act span{color:var(--ink2);font-size:.95rem}
 .act .lock{font-size:1.1rem;color:var(--muted)}
 .promo{background:var(--brand);color:var(--brand-ink);border:0}
+.topbuy{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:10px 16px;border:0;border-radius:16px;background:var(--brand);color:var(--brand-ink);font:inherit;font-weight:700;font-size:min(1rem,4vw);line-height:1.25;text-align:left;cursor:pointer}
+.topbuy>span:last-child{font-size:1.25rem;flex:none}
 .promo p{color:rgba(255,255,255,.85)}
 .promo .btn{margin-top:12px}
 .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border-radius:14px;border:0;background:var(--volt);color:var(--volt-ink);font-weight:700;font-size:1.05rem;padding:10px 16px;text-align:center}
@@ -247,7 +249,11 @@ const RP=(()=>{const has=!!window.ZRPay,wait={};let av=null;
     setTimeout(()=>{if(wait[t]===ok){delete wait[t];ok({t,ok:false,why:'timeout'})}},t==='buy'?900000:15000)});
   return{has,avail:()=>has?(av||(av=call('avail'))):Promise.resolve({ok:false}),owned:id=>has?call('owned',id):Promise.resolve({ok:false}),buy:id=>call('buy',id),price:id=>has&&typeof ZRPay.price==='function'?call('price',id):Promise.resolve({ok:false,why:'old'})}})();
 const RP_ID='elbez_life';
-(function(){if(!RP.has)return;RP.avail().then(a=>{if(typeof ZT==='function')ZT(a.ok?'rp_avail':'rp_unavail');if(!a.ok||premium())return;
+function topBuyText(){const rub=IN_APP&&RP.has?window.__rpRub:PRICE;return rub?'Полная подготовка · '+rub+' ₽ один раз':'Полная подготовка'}
+function topBuyPrice(){if(!(IN_APP&&RP.has)||window.__rpRub)return;
+  RP.price(RP_ID).then(r=>{if(r.ok&&r.rub>0){window.__rpRub=Math.round(r.rub);const t=document.getElementById('topbT');if(t)t.textContent=topBuyText()}})}
+addEventListener('online',()=>{if(!premium())topBuyPrice()});
+(function(){if(!RP.has)return;RP.avail().then(a=>{if(typeof ZT==='function')ZT(a.ok?'rp_avail':'rp_unavail');if(!a.ok||premium())return;topBuyPrice();
   RP.owned(RP_ID).then(o=>{if(o.ok){LS.set('access',Object.assign(access(),{plan:'life',src:'rustore'}));if(typeof ZT==='function')ZT('rp_restored');render()}})})})();
 let cpLoaded=null;
 function loadCP(){if(window.cp)return Promise.resolve();if(cpLoaded)return cpLoaded;
@@ -299,6 +305,7 @@ function homeView(){
     <div class="card prof"><div><div class="small">${esc(a.title)}</div><b>${esc(profLabel())}</b>${specSel(P.profile).length?`<div class="small">+ ${specSel(P.profile).map(k=>SPECS.find(x=>x[0]===k)[1]).join(', ')}</div>`:''}</div><button class="link" id="chg">Изменить</button></div>
     <div class="card"><h2>Выучено ${L} из ${qs.length}</h2><div class="pbar"><i style="width:${qs.length?L/qs.length*100:0}%"></i></div>
       <p class="small">Экзаменов сдано: ${P.passed} из ${P.done}</p></div>
+    ${prem?'':`<button class="topbuy" id="topb"><span id="topbT">${topBuyText()}</span><span aria-hidden="true">→</span></button>`}
     <button class="act main" id="a1"><span class="ic">📘</span><span class="tx"><b>Обучение</b><span>${unlimited()?'Все '+qs.length+' '+pl(qs.length,'вопрос','вопроса','вопросов')+' с ответами и пояснениями'+(OLD&&!prem?' — бесплатно':''):'Все '+qs.length+' '+pl(qs.length,'вопрос','вопроса','вопросов')+' с правильными ответами — бесплатно. Пояснений осталось: '+limitLeft()+' из '+freeLimit()}</span></span></button>
     <button class="act" id="a5"><span class="ic">🎫</span><span class="tx"><b>Билеты</b><span>${tickets().length} ${pl(tickets().length,'учебный билет','учебных билета','учебных билетов')} по ${TICKET_SIZE} вопросов</span></span>${unlimited()||limitLeft()?'':'<span class="lock">🔒</span>'}</button>
     <button class="act" id="a6"><span class="ic">📚</span><span class="tx"><b>Темы</b><span>${topics().length} ${pl(topics().length,'тема','темы','тем')}: ПОТЭЭ, ПТЭЭП, ПУЭ и другие</span></span>${unlimited()||limitLeft()?'':'<span class="lock">🔒</span>'}</button>
@@ -324,6 +331,7 @@ function homeView(){
   $('#a3').onclick=()=>{if(!prem)go({v:'pay',src:'mistakes',reason:'Работа над ошибками — в полном доступе'});else if(mist.length)go({v:'learn',title:'Работа над ошибками',ids:mist.map(q=>q.id),i:0});else toast('Ошибок пока нет — начните с обучения')};
   $('#a4').onclick=()=>go({v:'learn',title:'Избранное',ids:favs.map(q=>q.id),i:0});
   if($('#pr'))$('#pr').onclick=()=>go({v:'pay',src:'home',reason:''});
+  if($('#topb'))$('#topb').onclick=()=>go({v:'pay',src:'top',reason:''});
 }
 
 function qBlock(q){return `<div class="meta"><span class="tag">${esc(q.topic)}</span><span>вопрос № ${q.n}</span></div><p class="qtext">${esc(q.text)}</p>`}
@@ -548,7 +556,7 @@ function payView(s){
     ${prem?'<div class="card"><h2>✓ Полный доступ открыт</h2></div>':`<button class="btn" id="buy" ${IN_APP&&RP.has?'disabled':''}>Открыть доступ</button>`}
     <div class="msg" id="pm" aria-live="polite"></div>
     ${prem?'':'<button class="btn sec" id="rsN">Восстановить покупку</button><button class="btn ghost" id="free">Продолжить бесплатно</button>'}
-    <button class="btn sec" id="paid">Я уже оплатил — проверить</button>
+    ${IN_APP?'':'<button class="btn sec" id="paid">Я уже оплатил — проверить</button>'}
     <details id="rsBox"><summary style="cursor:pointer;display:inline-block;font-weight:700;font-size:1rem;padding:.55rem 1rem;border:2px solid currentColor;border-radius:12px;list-style:none">Уже покупали? Восстановить доступ по почте</summary><div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
       <p class="small" id="rsHint">Введите почту, которую указывали при оплате, — пришлём код.</p>
       <input class="inp" id="rsIn" type="email" inputmode="email" autocomplete="email" placeholder="Ваша почта"><button class="btn sec" id="rsB">Получить код</button></div></details>
@@ -579,7 +587,7 @@ function payView(s){
       return}
     if(IN_APP){location.href='https://zubrilab.ru/app/pay.html#'+new URLSearchParams({plan:'life',id});return}
     busy(true);try{await payLife(id);await after()}catch(e){ZT(e.message==='widget'?'cp_err_widget':'cp_fail');if(e.message==='widget')pm('Не удалось открыть форму оплаты. Проверьте интернет и попробуйте ещё раз.');else await after(3,'Оплата не прошла или отменена. Если деньги списались — нажмите «Я уже оплатил».')}finally{busy(false)}};
-  $('#paid').onclick=async()=>{busy(true);try{await after(3)}finally{busy(false)}};
+  if($('#paid'))$('#paid').onclick=async()=>{busy(true);try{await after(3)}finally{busy(false)}};
   $('#cdB').onclick=async()=>{const c=$('#cdIn').value.trim();if(!c)return;busy(true);try{const r=await fetch(API+'/api/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:c})});const j=await r.json();if(j.active){ZT('code');LS.set('access',{plan:j.plan,until:j.until,token:j.token,exp:j.until});pm('Готово! Доступ открыт.',true);setTimeout(home,900)}else pm('Код не подошёл.')}catch(e){pm('Нет связи с сервером.')}finally{busy(false)}};
   let ch=null;
   const jpost=async(path,body)=>{const r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});let j={};try{j=await r.json()}catch(_){}j._ok=r.ok;return j};
