@@ -666,7 +666,8 @@ const SALE=false; /* новогодняя скидка: как акция ny2027
    бесплатно — первые 500 слов. На сайте всё по-прежнему: «навсегда» 490 ₽ через CloudPayments. */
 const IN_APK=location.hostname==='appassets.androidplatform.net';
 const SUBS=IN_APK; /* подписка включена сразу (решение 26.12.2026) */
-const FREE_WORDS=500, SUB_IDS=['zubrila_sub_year','zubrila_sub_month'];
+/* 30.12.2026: новым пользователям бесплатно 100 слов. Тем, кто уже начал учиться до обновления (есть прогресс или пройден демо-урок), оставляем обещанные 500 — решение запоминается один раз. */
+const FREE_WORDS=(()=>{let v=LS.get('zb_free');if(v!=='100'&&v!=='500'){let had=false;try{const w=localStorage.getItem('wt3_W');had=!!(w&&w.length>2)||localStorage.getItem('zb_demo_done')==='1'}catch(e){}v=had?'500':'100';LS.set('zb_free',v)}return +v})(), SUB_IDS=['zubrila_sub_year','zubrila_sub_month'];
 function wordsInWork(){let n=0;for(const k in W)n++;return n}
 const PRICE_SUB=199, PRICE_LIFE=SALE?390:490;
 function access(){try{return JSON.parse(LS.get('zb_access')||'{}')||{}}catch(e){return{}}}
@@ -750,7 +751,7 @@ function showPaywall(){
   }
   const a=access(), expired=!!a.email;
   ZT(expired?'paywall_expired':'paywall');AM('paywall_view',{source:expired?'expired':/^#buy/.test(location.hash)?'tapped_locked':LS.get('zb_demo_done')==='1'?'free_limit':'tapped_locked'});
-  $('mode').textContent=expired?'Доступ закончился':(LS.get('zb_demo_done')==='1'?(SUBS?'500 бесплатных слов пройдено':'Демо-урок пройден'):'Полный доступ');$('mode').className='mode rev';
+  $('mode').textContent=expired?'Доступ закончился':(LS.get('zb_demo_done')==='1'?(SUBS?FREE_WORDS+' бесплатных слов пройдено':'Демо-урок пройден'):'Полный доступ');$('mode').className='mode rev';
   $('cardNum').textContent='';$('wordCount').textContent='';$('pips').innerHTML='';$('sbar').style.width='100%';
   $('answerArea').innerHTML='';$('verdict').textContent='';
   let n=0;for(const k in W)n++;
@@ -1305,7 +1306,7 @@ function zbHome(){
     const done=!!document.querySelector('#stage .done'), pwall=document.body.classList.contains('pw');
     const demo=!accessActive()&&!SUBS, N=demo?20:100;
     let t,sub,btn;
-    if(pwall){t=SUBS?'500 бесплатных слов пройдено':'Демо-урок пройден';sub='Открой все 5 000 слов и учи без ограничений.';btn='Открыть все слова'}
+    if(pwall){t=SUBS?FREE_WORDS+' бесплатных слов пройдено':'Демо-урок пройден';sub='Открой все 5 000 слов и учи без ограничений.';btn='Открыть все слова'}
     else if(done&&demo){t='Демо-урок пройден!';sub='Открой все 5 000 слов и учи без ограничений.';btn='Открыть все слова'}
     else if(done){t='Подход пройден!';sub='Сегодня подходов: '+ds[4]+'. Ещё один?';btn='Следующий подход'}
     else if(pos>0){t='Подход: '+pos+' из '+N;sub='Продолжи с того же места.';btn='Продолжить подход'}
