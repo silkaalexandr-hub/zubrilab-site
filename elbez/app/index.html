@@ -146,7 +146,7 @@ try{if(localStorage.getItem("eb_terms")==null){const apk=location.hostname==="ap
 
 <script>
 /* анонимная статистика шагов (без имён и почты): server/stats.js */
-const ZT=(()=>{const A='elbez',U='https://silkaalexandr-hub-zubrila-e726.twc1.net/api/ev';let id='';try{id=localStorage.getItem('zt_u')||'';if(!id){id='u'+Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('zt_u',id)}}catch(e){}if(!id)id='u'+Math.random().toString(36).slice(2,14);const P=location.hostname==='appassets.androidplatform.net'?'apk':'web';const sent=new Set();const f=function(e){if(sent.has(e))return;sent.add(e);try{const s=localStorage.getItem('zt_src');if(s&&e.indexOf(s+'_')!==0&&e.indexOf('ref_')!==0){const x=s+'_'+e;if(x.length<=24)f(x)}}catch(x){}Q.push({a:A,e:e,u:id,p:P,v:'95'});fl()};/* очередь: событие удаляется только после ответа сервера, без интернета ждёт (до 200 штук) */const QK='zt_q';let Q=[];try{Q=JSON.parse(localStorage.getItem(QK)||'[]')||[]}catch(x){Q=[]}let busyQ=false;const keep=()=>{try{localStorage.setItem(QK,JSON.stringify(Q.slice(-200)))}catch(x){}};const fl=()=>{keep();if(busyQ||!Q.length||navigator.onLine===false)return;busyQ=true;const it=Q[0];fetch(U,{method:'POST',mode:'no-cors',body:JSON.stringify(it),keepalive:true,headers:{'Content-Type':'text/plain'}}).then(()=>{busyQ=false;Q.shift();keep();fl()}).catch(()=>{busyQ=false})};addEventListener('online',fl);setTimeout(fl,1500);window.zRefGot=function(r){try{r=String(r||'').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,20);if(!r||localStorage.getItem('zt_src'))return;const s=r.indexOf('vk')===0?'vk':'rs';localStorage.setItem('zt_src',s);f(s+'_install');f('ref_'+r)}catch(x){}};try{if(window.ZRef&&ZRef.get)setTimeout(()=>window.zRefGot(ZRef.get()),0)}catch(e){}try{if(!localStorage.getItem('zt_first_'+A)){localStorage.setItem('zt_first_'+A,'1');f('install')}}catch(e){}f('open');return f})();
+const ZT=(()=>{const A='elbez',U='https://silkaalexandr-hub-zubrila-e726.twc1.net/api/ev';let id='';try{id=localStorage.getItem('zt_u')||'';if(!id){id='u'+Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('zt_u',id)}}catch(e){}if(!id)id='u'+Math.random().toString(36).slice(2,14);const P=location.hostname==='appassets.androidplatform.net'?'apk':'web';const sent=new Set();const f=function(e){if(sent.has(e))return;sent.add(e);try{const s=localStorage.getItem('zt_src');if(s&&e.indexOf(s+'_')!==0&&e.indexOf('ref_')!==0){const x=s+'_'+e;if(x.length<=24)f(x)}}catch(x){}Q.push({a:A,e:e,u:id,p:P,v:'96'});fl()};/* очередь: событие удаляется только после ответа сервера, без интернета ждёт (до 200 штук) */const QK='zt_q';let Q=[];try{Q=JSON.parse(localStorage.getItem(QK)||'[]')||[]}catch(x){Q=[]}let busyQ=false;const keep=()=>{try{localStorage.setItem(QK,JSON.stringify(Q.slice(-200)))}catch(x){}};const fl=()=>{keep();if(busyQ||!Q.length||navigator.onLine===false)return;busyQ=true;const it=Q[0];fetch(U,{method:'POST',mode:'no-cors',body:JSON.stringify(it),keepalive:true,headers:{'Content-Type':'text/plain'}}).then(()=>{busyQ=false;Q.shift();keep();fl()}).catch(()=>{busyQ=false})};addEventListener('online',fl);setTimeout(fl,1500);window.zRefGot=function(r){try{r=String(r||'').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,20);if(!r||localStorage.getItem('zt_src'))return;const s=r.indexOf('vk')===0?'vk':'rs';localStorage.setItem('zt_src',s);f(s+'_install');f('ref_'+r)}catch(x){}};try{if(window.ZRef&&ZRef.get)setTimeout(()=>window.zRefGot(ZRef.get()),0)}catch(e){}try{if(!localStorage.getItem('zt_first_'+A)){localStorage.setItem('zt_first_'+A,'1');f('install')}}catch(e){}f('open');return f})();
 /* оценка в RuStore (SDK «Оценки и отзывы», android ZReview): web/track.py rate_snippet */
 const RATE=(()=>{const K='zr_rate';const g=()=>{try{return JSON.parse(localStorage.getItem(K)||'{}')}catch(e){return {}}};const s=o=>{try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}};window.zRV=function(r){const w=String(r&&r.why||'');const t=g();const e=r&&r.ok?'rate_shown':/Exists/.test(w)?'rate_exists':/Limit/.test(w)?'rate_limit':/NotInstalled|Outdated/.test(w)?'rate_norustore':/Unauthorized/.test(w)?'rate_noauth':'rate_fail';if(r&&r.ok||/Exists/.test(w)){t.done=1;s(t)}if(typeof ZT==='function')ZT(e)};return function(){if(!window.ZReview)return;const st=g();if(st.done||(st.n||0)>=3)return;st.n=(st.n||0)+1;s(st);if(typeof ZT==='function')ZT('rate_ask');try{ZReview.ask()}catch(e){}}})();
 /* ================= данные ================= */
@@ -157,7 +157,7 @@ const FREE_Q_MAX=40;      // не больше 40 разных вопросов�
 const FREE_Q_SHARE=0.5;   // …и не больше половины вопросов, доступных по группе, напряжению и направлению
 const TICKET_SIZE=10;     // вопросов в учебном билете
 const WEAK_MIN=5, WEAK_PCT=0.8;         // тема «слабая», только если в ней не меньше 5 ответов
-const APP_V='95';
+const APP_V='96';
 const API='https://silkaalexandr-hub-zubrila-e726.twc1.net';
 const CP_PUBLIC_ID='pk_7f712dd7d48796ce7d6c9a655dd57';
 const IN_APP=location.hostname==='appassets.androidplatform.net';
@@ -199,6 +199,7 @@ function autoPay(){if(unlimited()||!LS.get('pw_due',0))return false;LS.set('pw_d
 const TK=LS.get('tk',{});
 const tkSave=()=>LS.set('tk',TK);
 function pkey(){const p=P.profile;return area().id+'|'+p.group+'|'+(p.above?1:0)}
+function tkey(){const p=P.profile,av=specAvail(p),sel=specSel(p);return sel.length===av.length?pkey():pkey()+'|s:'+sel.slice().sort().join(',')}
 function tickets(){const qs=questions(),out=[];for(let i=0;i<qs.length;i+=TICKET_SIZE)out.push(qs.slice(i,i+TICKET_SIZE).map(q=>q.id));return out}
 function topics(){const m=new Map();for(const q of questions()){if(!m.has(q.topic))m.set(q.topic,[]);m.get(q.topic).push(q.id)}return [...m].map(([t,ids])=>({t,ids}))}
 function drillState(key){return TK[key]||(TK[key]={a:{},i:0})}
@@ -209,11 +210,19 @@ const norm=t=>String(t).toLowerCase().replace(/ё/g,'е');
 
 function area(){return BANK.areas.find(a=>a.id===(P.profile&&P.profile.area))||BANK.areas[0]}
 function profLabel(){const p=P.profile;return 'Группа '+p.group+', '+(p.above?'до и выше 1000 В':'до 1000 В')}
+/* специальные разделы перечня (лист V): положены только тем, у кого это указано в области проверки */
+const SPECS=[['lab','Электролаборатории'],['hv6','Выше 6000 В'],['weld','Электросварка'],['cable','Кабельные линии'],['motor','Электродвигатели'],['therm','Электротермия'],['gen','Генераторы'],['crane','Краны']];
+function baseQs(p){const a=BANK.areas.find(x=>x.id===(p&&p.area))||BANK.areas[0];
+  return a.questions.filter(q=>(!q.groups.length||q.groups.includes(p.group))&&(p.above?q.above1000:q.upTo1000))}
+function specAvail(p){const qs=baseQs(p);return SPECS.map(x=>x[0]).filter(k=>qs.some(q=>q.spec===k))}
+function specSel(p){const av=specAvail(p);return (p.spec||[]).filter(k=>av.includes(k))}
 function questions(){
-  const a=area(),p=P.profile;
-  const f=a.questions.filter(q=>(!q.groups.length||q.groups.includes(p.group))&&(p.above?q.above1000:q.upTo1000));
+  const a=area(),p=P.profile,sel=p.spec||[];
+  const f=baseQs(p).filter(q=>!q.spec||sel.includes(q.spec));
   return f.length?f:a.questions;
 }
+/* число и слово: 1 вопрос, 2 вопроса, 5 вопросов */
+const pl=(n,a,b,c)=>{const m=Math.abs(n)%100,d=m%10;return m>10&&m<20?c:d===1?a:d>1&&d<5?b:c};
 const byId=id=>{for(const a of BANK.areas){const q=a.questions.find(x=>x.id===id);if(q)return q}return null};
 
 /* ================= доступ (как в «Зубриле»: CloudPayments + сервер) ================= */
@@ -286,12 +295,13 @@ function homeView(){
   const qs=questions(), L=qs.filter(learned).length, mist=qs.filter(wrongLast), favs=qs.filter(isFav), prem=premium(), free=Math.max(0,FREE_EXAMS-P.taken), a=area();
   const first=Math.max(0,qs.findIndex(q=>!seen(q)));
   $('#root').innerHTML=bar('Электробезопасность 2027',{backBtn:false,right:'<button class="ib" id="ab" aria-label="О приложении">ⓘ</button>'})+`<main>
-    <div class="card prof"><div><div class="small">${esc(a.title)}</div><b>${esc(profLabel())}</b></div><button class="link" id="chg">Изменить</button></div>
+    ${SPN?`<div class="card" style="background:var(--volt-soft);border:0"><p style="color:var(--ink)"><b>Специальные вопросы теперь включаются отдельно</b></p><p class="small" style="color:var(--ink)">Электролаборатории, выше 6000 В, сварка и другие разделы перечня положены не всем. Отметьте их, только если это указано в вашей области проверки.</p><button class="btn" id="spn" style="margin-top:10px">Выбрать разделы</button></div>`:''}
+    <div class="card prof"><div><div class="small">${esc(a.title)}</div><b>${esc(profLabel())}</b>${specSel(P.profile).length?`<div class="small">+ ${specSel(P.profile).map(k=>SPECS.find(x=>x[0]===k)[1]).join(', ')}</div>`:''}</div><button class="link" id="chg">Изменить</button></div>
     <div class="card"><h2>Выучено ${L} из ${qs.length}</h2><div class="pbar"><i style="width:${qs.length?L/qs.length*100:0}%"></i></div>
       <p class="small">Экзаменов сдано: ${P.passed} из ${P.done}</p></div>
-    <button class="act main" id="a1"><span class="ic">📘</span><span class="tx"><b>Обучение</b><span>${unlimited()?'Все '+qs.length+' вопросов с ответами и пояснениями'+(OLD&&!prem?' — бесплатно':''):'Все '+qs.length+' вопросов с правильными ответами — бесплатно. Пояснений осталось: '+limitLeft()+' из '+freeLimit()}</span></span></button>
-    <button class="act" id="a5"><span class="ic">🎫</span><span class="tx"><b>Билеты</b><span>${tickets().length} учебных билетов по ${TICKET_SIZE} вопросов</span></span>${unlimited()||limitLeft()?'':'<span class="lock">🔒</span>'}</button>
-    <button class="act" id="a6"><span class="ic">📚</span><span class="tx"><b>Темы</b><span>${topics().length} тем: ПОТЭЭ, ПТЭЭП, ПУЭ и другие</span></span>${unlimited()||limitLeft()?'':'<span class="lock">🔒</span>'}</button>
+    <button class="act main" id="a1"><span class="ic">📘</span><span class="tx"><b>Обучение</b><span>${unlimited()?'Все '+qs.length+' '+pl(qs.length,'вопрос','вопроса','вопросов')+' с ответами и пояснениями'+(OLD&&!prem?' — бесплатно':''):'Все '+qs.length+' '+pl(qs.length,'вопрос','вопроса','вопросов')+' с правильными ответами — бесплатно. Пояснений осталось: '+limitLeft()+' из '+freeLimit()}</span></span></button>
+    <button class="act" id="a5"><span class="ic">🎫</span><span class="tx"><b>Билеты</b><span>${tickets().length} ${pl(tickets().length,'учебный билет','учебных билета','учебных билетов')} по ${TICKET_SIZE} вопросов</span></span>${unlimited()||limitLeft()?'':'<span class="lock">🔒</span>'}</button>
+    <button class="act" id="a6"><span class="ic">📚</span><span class="tx"><b>Темы</b><span>${topics().length} ${pl(topics().length,'тема','темы','тем')}: ПОТЭЭ, ПТЭЭП, ПУЭ и другие</span></span>${unlimited()||limitLeft()?'':'<span class="lock">🔒</span>'}</button>
     <button class="act" id="a2"><span class="ic">⏱</span><span class="tx"><b>Пробный экзамен</b><span>${a.examSize} вопросов, ${a.examMinutes} минут, ошибок не больше ${a.examMaxErrors}${prem?'':' · бесплатно осталось '+free+' из '+FREE_EXAMS}</span></span>${!prem&&!free?'<span class="lock">🔒</span>':''}</button>
     <button class="act" id="a3"><span class="ic">🔁</span><span class="tx"><b>Работа над ошибками</b><span>${mist.length?'Вопросов с ошибками: '+mist.length:'Ошибок пока нет'}</span></span>${prem?'':'<span class="lock">🔒</span>'}</button>
     <button class="act" id="a4" ${favs.length?'':'disabled'}><span class="ic">★</span><span class="tx"><b>Избранное</b><span>${favs.length?'Вопросов: '+favs.length:'Отмечайте сложные вопросы звёздочкой'}</span></span></button>
@@ -304,6 +314,7 @@ function homeView(){
   $('#ab').onclick=()=>go({v:'about'});
   $('#rep').onclick=()=>report(null);
   $('#chg').onclick=()=>go({v:'profile'});
+  if($('#spn'))$('#spn').onclick=()=>{LS.set('spec_note',2);SPN=false;go({v:'profile'})};
   $('#a1').onclick=()=>go({v:'learn',title:'Обучение',ids:qs.map(q=>q.id),i:first});
   $('#a2').onclick=()=>{if(prem||free>0)startExam();else go({v:'pay',src:'exam',reason:'Бесплатные пробные экзамены закончились'})};
   $('#a5').onclick=()=>go({v:'tickets'});
@@ -400,17 +411,17 @@ function resultView(s){
 
 /* ================= 1.0.94: билеты, темы, тренировка, поиск, статистика ================= */
 function ticketsView(){
-  const ts=tickets(), k=pkey();
+  const ts=tickets(), k=tkey();
   $('#root').innerHTML=bar('Учебные билеты')+`<main>
-    <div class="card"><p>${esc(profLabel())}. Учебные билеты по ${TICKET_SIZE} вопросов из перечня — это не официальные билеты Ростехнадзора.${unlimited()?'':' Бесплатно: пояснения к '+freeLimit()+' вопросам, осталось '+limitLeft()+'.'}</p></div>
-    ${ts.map((ids,i)=>{const st=drillStatus(k+'|t'+i,ids);return `<button class="act" data-t="${i}"><span class="ic">${st.k==='done'?'✓':i+1}</span><span class="tx"><b>Билет ${i+1}</b><span>${ids.length} вопросов · ${esc(st.txt)}</span></span></button>`}).join('')}
+    <div class="card"><p>${esc(profLabel())}. Учебные билеты по ${TICKET_SIZE} вопросов из перечня — это не официальные билеты Ростехнадзора.${unlimited()?'':' Бесплатно: пояснения к '+freeLimit()+' '+pl(freeLimit(),'вопросу','вопросам','вопросам')+', осталось '+limitLeft()+'.'}</p></div>
+    ${ts.map((ids,i)=>{const st=drillStatus(k+'|t'+i,ids);return `<button class="act" data-t="${i}"><span class="ic">${st.k==='done'?'✓':i+1}</span><span class="tx"><b>Билет ${i+1}</b><span>${ids.length} ${pl(ids.length,'вопрос','вопроса','вопросов')} · ${esc(st.txt)}</span></span></button>`}).join('')}
   </main>`;
   document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const i=+b.dataset.t;go({v:'drill',key:k+'|t'+i,ids:ts[i],title:'Билет '+(i+1),kind:'ticket'})});
 }
 function topicsView(){
   const ts=topics(), k=pkey();
   $('#root').innerHTML=bar('Темы')+`<main>
-    <div class="card"><p>${esc(profLabel())}. Вопросы по разделам правил.${unlimited()?'':' Бесплатно: пояснения к '+freeLimit()+' вопросам, осталось '+limitLeft()+'.'}</p></div>
+    <div class="card"><p>${esc(profLabel())}. Вопросы по разделам правил.${unlimited()?'':' Бесплатно: пояснения к '+freeLimit()+' '+pl(freeLimit(),'вопросу','вопросам','вопросам')+', осталось '+limitLeft()+'.'}</p></div>
     ${ts.map((t,i)=>{const n=t.ids.filter(id=>P.stats[id]).length;return `<button class="act" data-s="${i}"><span class="ic">📚</span><span class="tx"><b>${esc(t.t)}</b><span>Отвечено ${n} из ${t.ids.length}</span></span></button>`}).join('')}
   </main>`;
   document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const t=ts[+b.dataset.s];go({v:'drill',key:k+'|s'+t.t,ids:t.ids,title:t.t,kind:'topic'})});
@@ -470,7 +481,7 @@ function searchView(s){
   }
   $('#root').innerHTML=bar('Поиск')+`<main>
     <label class="fld">Слово, часть слова или номер вопроса<input class="inp" id="sq" type="search" value="${esc(raw)}" placeholder="Например: заземление или 19" autocomplete="off"></label>
-    <p class="small">${raw?(res.length?'Найдено: '+res.length+(res.length===50?' (показаны первые 50)':''):'Ничего не нашли. Попробуйте другое слово.'):'Ищем среди '+qs.length+' вопросов вашей группы.'}</p>
+    <p class="small">${raw?(res.length?'Найдено: '+res.length+(res.length===50?' (показаны первые 50)':''):'Ничего не нашли. Попробуйте другое слово.'):'Ищем среди '+qs.length+' '+pl(qs.length,'вопроса','вопросов','вопросов')+' вашей группы.'}</p>
     <div class="rlist">${res.map(q=>`<div class="card ritem">
       <div class="meta"><span class="tag">${esc(q.topic)}</span><span>вопрос № ${q.n}</span></div>
       <p class="q">${hl(q.text,t)}</p>
@@ -502,7 +513,7 @@ function statsView(){
 }
 
 function profileView(first){
-  const p=P.profile||{group:'III',above:false,area:BANK.areas[0].id}, t={...p};
+  const p=P.profile||{group:'III',above:false,area:BANK.areas[0].id,spec:[]}, t={...p,spec:[...(p.spec||[])]};
   const draw=()=>{
     $('#root').innerHTML=bar(first?'Электробезопасность 2027':'Ваша группа',{backBtn:!first})+`<main>
       ${first?'<div class="card"><h2>Под что готовитесь?</h2><p>Выберите группу и напряжение — покажем только вопросы, которые будут на вашей проверке знаний.</p></div>':''}
@@ -511,12 +522,15 @@ function profileView(first){
       <div class="card"><h2>Напряжение</h2><div class="seg">
         <button data-v="0" aria-pressed="${!t.above}">До 1000 В</button>
         <button data-v="1" aria-pressed="${t.above}">До и выше 1000 В</button></div></div>
+      ${(()=>{const av=specAvail(t);return av.length?`<div class="card"><h2>Специальные разделы</h2><p class="small">Отметьте, только если это указано в вашей области проверки</p>
+        <div class="seg" style="grid-template-columns:1fr 1fr;margin-top:10px">${SPECS.filter(x=>av.includes(x[0])).map(([k,n])=>`<button data-sp="${k}" aria-pressed="${t.spec.includes(k)}">${t.spec.includes(k)?'✓ ':''}${esc(n)}<small>${baseQs(t).filter(q=>q.spec===k).length} ${pl(baseQs(t).filter(q=>q.spec===k).length,'вопрос','вопроса','вопросов')}</small></button>`).join('')}</div></div>`:''})()}
       <button class="btn" id="ok">${first?'Начать':'Сохранить'}</button>
       <p class="foot">Приложение не является официальным ресурсом Ростехнадзора.</p></main>`;
     document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{t.group=b.dataset.g;draw()});
     document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{t.above=b.dataset.v==='1';draw()});
     document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{t.area=b.dataset.a;draw()});
-    $('#ok').onclick=()=>{P.profile=t;save();ZT('profile_'+t.group+(t.above?'_hi':'_lo'));if(first)render();else back()};
+    document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{const k=b.dataset.sp;t.spec=t.spec.includes(k)?t.spec.filter(x=>x!==k):[...t.spec,k];draw()});
+    $('#ok').onclick=()=>{t.spec=specSel(t);P.profile=t;save();if(LS.get('spec_note',0))LS.set('spec_note',2);SPN=false;ZT('profile_'+t.group+(t.above?'_hi':'_lo'));if(first)render();else back()};
     if(!first)bindBack();
   };
   draw();
@@ -528,7 +542,7 @@ function payView(s){
   const feats=(OLD?[]:['Пояснения ко всем вопросам','Все билеты и темы']).concat(['Безлимитные экзамены','Работа над ошибками']);
   $('#root').innerHTML=bar('Полный доступ')+`<main>
     ${s.reason?`<div class="card" style="background:var(--volt-soft);border:0"><p style="color:var(--ink)"><b>${esc(s.reason)}</b></p></div>`:''}
-    <div class="card"><h2>${lim?'Вы прошли '+CNT.size+' вопросов. Откройте полную подготовку':'Откройте полную подготовку'}</h2>
+    <div class="card"><h2>${lim?'Вы прошли '+CNT.size+' '+pl(CNT.size,'вопрос','вопроса','вопросов')+'. Откройте полную подготовку':'Откройте полную подготовку'}</h2>
       <ul class="feat">${feats.map(f=>'<li>'+f+'</li>').join('')}</ul>
       <p class="price" id="pz">${IN_APP&&RP.has?'…':PRICE+' ₽'}</p><p class="small" id="pzl">${IN_APP&&RP.has?'Загружаем цену из RuStore…':PRICE+' ₽ один раз. Без подписки и рекламы.'}</p></div>
     ${prem?'<div class="card"><h2>✓ Полный доступ открыт</h2></div>':`<button class="btn" id="buy" ${IN_APP&&RP.has?'disabled':''}>Открыть доступ</button>`}
@@ -608,11 +622,15 @@ function aboutView(s){
     P.stats={};P.fav=[];P.passed=0;save();b.textContent='Прогресс сброшен';b.disabled=true};
 }
 
+/* 1.0.96: специальные разделы. У кого профиль уже был — по умолчанию разделы не отмечены, один раз показываем сообщение */
+let SPN=false;
+function specMigrate(){const p=P.profile;if(!p||Array.isArray(p.spec))return;
+  p.spec=[];save();if(specAvail(p).length&&!LS.get('spec_note',0)){LS.set('spec_note',1);SPN=true;ZT('spec_note')}}
 /* ================= запуск ================= */
 if(premium())ZT('open_'+access().plan);
 if(LS.get('newv',0)===1){LS.set('newv',2);ZT('nv_install')}
 ZT('ver_'+APP_V+(OLD?'_old':'_new'));
-fetch('bank.json?v=2026-09-01-777-7c5c9a38').then(r=>r.json()).then(b=>{BANK=b;render()}).catch(()=>{$('#root').innerHTML='<main><div class="card"><h2>Не удалось загрузить вопросы</h2><p>Обновите страницу.</p></div></main>'});
+fetch('bank.json?v=2026-09-01-777-spec96').then(r=>r.json()).then(b=>{BANK=b;specMigrate();render()}).catch(()=>{$('#root').innerHTML='<main><div class="card"><h2>Не удалось загрузить вопросы</h2><p>Обновите страницу.</p></div></main>'});
 </script>
 
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
