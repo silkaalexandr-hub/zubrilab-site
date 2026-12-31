@@ -565,6 +565,7 @@ async function loadAll(){
   if(!list||!list.length){list=parse(SAMPLE);isSample=true}
   words=list;buildRuIndex();
   renderListInfo();renderTotals();renderChart();newSession();
+  if(firstLesson&&zbView==='home'){zbGo('lesson');ZT('first_start')}
 }
 function setStatus(t){$('status').textContent=t}
 
@@ -596,7 +597,7 @@ function pickWords(cap=SESSION,ex=null){
   for(const i of cW){const r=W[i][2]||0,cost=r>0?r+1:1;if(cUsed+cost>C_CAP)continue;if(add(i,'C',cost,3,r>0?{remedy:r,retry:true}:null))cUsed+=cost}
   const aRoots=new Set();let aWords=0;
   for(const i of aW){
-    if(aWords>=A_RETURN_MAX)break;
+    if(aWords>=(LS.get('zb_first')&&(stats.sess||0)<5?8:A_RETURN_MAX))break;
     const r=rootOf(i);if(r&&aRoots.has(r))continue;
     if(add(i,'A',Math.max(1,A_REPS-(W[i][2]||0)),1)){aWords++;if(r)aRoots.add(r)}
   }
@@ -634,7 +635,7 @@ function topUp(stuck){
 }
 function nextItem(){
   let others=plan.filter(it=>it.left>0&&it.i!==lastWord);
-  if(!others.length&&pos<SESSION){topUp(true);others=plan.filter(it=>it.left>0&&it.i!==lastWord)}
+  if(!others.length&&pos<SESSION&&!firstLesson){topUp(true);others=plan.filter(it=>it.left>0&&it.i!==lastWord)}
   // only the word just shown is left: its remaining repetitions move to the next session
   if(!others.length) return null;
   others.sort((a,b)=>a.due-b.due||Math.random()-.5);
@@ -651,7 +652,12 @@ function trim(){
 }
 
 /* анонимная статистика шагов (без имён и почты): server/stats.js */
-const ZT=(()=>{const A='en',U='https://silkaalexandr-hub-zubrila-e726.twc1.net/api/ev';let id='';try{id=localStorage.getItem('zt_u')||'';if(!id){id='u'+Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('zt_u',id)}}catch(e){}if(!id)id='u'+Math.random().toString(36).slice(2,14);const P=location.hostname==='appassets.androidplatform.net'?'apk':'web';const sent=new Set();const f=function(e){if(sent.has(e))return;sent.add(e);try{if(window.ZMetrica)ZMetrica.event(e,'{}')}catch(x){}try{const s=localStorage.getItem('zt_src');if(s&&e.indexOf(s+'_')!==0&&e.indexOf('ref_')!==0){const x=s+'_'+e;if(x.length<=24)f(x)}}catch(x){}try{const b=JSON.stringify({a:A,e:e,u:id,p:P});if(navigator.sendBeacon&&navigator.sendBeacon(U,new Blob([b],{type:'text/plain'})))return;fetch(U,{method:'POST',body:b,keepalive:true,headers:{'Content-Type':'text/plain'}}).catch(()=>{})}catch(x){}};window.zRefGot=function(r){try{r=String(r||'').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,20);if(!r||localStorage.getItem('zt_src'))return;const s=r.indexOf('vk')===0?'vk':'rs';localStorage.setItem('zt_src',s);f(s+'_install');f('ref_'+r)}catch(x){}};try{if(window.ZRef&&ZRef.get)setTimeout(()=>window.zRefGot(ZRef.get()),0)}catch(e){}try{if(!localStorage.getItem('zt_first_'+A)){localStorage.setItem('zt_first_'+A,'1');f('install')}}catch(e){}f('open');return f})();
+const ZT=(()=>{const A='en',U='https://silkaalexandr-hub-zubrila-e726.twc1.net/api/ev';let id='';try{id=localStorage.getItem('zt_u')||'';if(!id){id='u'+Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('zt_u',id)}}catch(e){}if(!id)id='u'+Math.random().toString(36).slice(2,14);const P=location.hostname==='appassets.androidplatform.net'?'apk':'web';const sent=new Set();
+/* приложение: событие сначала ложится в очередь на телефоне и уходит, когда есть связь; после ответа сервера удаляется */
+const qg=()=>{try{const q=JSON.parse(localStorage.getItem('zt_q')||'[]');return Array.isArray(q)?q:[]}catch(e){return[]}},qs=q=>{try{localStorage.setItem('zt_q',JSON.stringify(q.slice(-200)))}catch(e){}};let qb=false;
+const qf=()=>{if(P!=='apk'||qb)return;const b=qg().slice(0,20);if(!b.length)return;qb=true;fetch(U,{method:'POST',body:JSON.stringify(b),keepalive:true,headers:{'Content-Type':'text/plain'}}).then(r=>{if(r.status===429||r.status>=500)throw 0;const q=qg();b.forEach(x=>{const k=q.findIndex(y=>y.e===x.e&&y.u===x.u);if(k>=0)q.splice(k,1)});qs(q);qb=false;if(q.length)qf()}).catch(()=>{qb=false})};
+if(P==='apk'){setInterval(qf,15000);window.addEventListener('online',qf);document.addEventListener('visibilitychange',qf)}
+const f=function(e){if(sent.has(e))return;sent.add(e);try{if(window.ZMetrica)ZMetrica.event(e,'{}')}catch(x){}try{const s=localStorage.getItem('zt_src');if(s&&e.indexOf(s+'_')!==0&&e.indexOf('ref_')!==0){const x=s+'_'+e;if(x.length<=24)f(x)}}catch(x){}try{if(P==='apk'){const q=qg();q.push({a:A,e:e,u:id,p:P});qs(q);setTimeout(qf,50);return}const b=JSON.stringify({a:A,e:e,u:id,p:P});if(navigator.sendBeacon&&navigator.sendBeacon(U,new Blob([b],{type:'text/plain'})))return;fetch(U,{method:'POST',body:b,keepalive:true,headers:{'Content-Type':'text/plain'}}).catch(()=>{})}catch(x){}};window.zRefGot=function(r){try{r=String(r||'').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,20);if(!r||localStorage.getItem('zt_src'))return;const s=r.indexOf('vk')===0?'vk':'rs';localStorage.setItem('zt_src',s);f(s+'_install');f('ref_'+r)}catch(x){}};try{if(window.ZRef&&ZRef.get)setTimeout(()=>window.zRefGot(ZRef.get()),0)}catch(e){}try{if(!localStorage.getItem('zt_first_'+A)){localStorage.setItem('zt_first_'+A,'1');f('install')}}catch(e){}f('open');return f})();
 /* AppMetrica: события воронки рекламного теста с параметрами; выручка — отдельным отчётом (для постбэков в VK Рекламу) */
 const AM=(n,p)=>{try{if(window.ZMetrica)ZMetrica.event(n,JSON.stringify(p||{}))}catch(e){}};
 const AMR=(rub,id,type)=>{AM('purchase_success',{type:type,revenue:rub,currency:'RUB'});try{if(window.ZMetrica&&ZMetrica.revenue)ZMetrica.revenue(rub,'RUB',id)}catch(e){}};
@@ -774,7 +780,7 @@ function showPaywall(){
     if(IN_APP&&fn===payLife&&(await RP.avail()).ok){ZT('rp_start');window.__rpT=Date.now();busy(true);pm('Открываю оплату RuStore…',true);
       const r=await RP.buy(RP_ID);busy(false);
       if(r.ok){ZT('rp_ok');AMR(SUBS?1490:PRICE_LIFE,RP_ID,'life');saveAccess(Object.assign(access(),{plan:'life',src:'rustore'}));pm('Готово! Доступ открыт навсегда.',true);renderTrial();setTimeout(newSession,900)}
-      else{ZT(r.cancel?'rp_cancel':'rp_fail');(function(f){try{const d=Date.now()-(window.__rpT||Date.now());f('rp_w_'+String(r.why||'x').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,18));f(d<5e3?'rp_t_5s':d<3e4?'rp_t_30s':d<12e4?'rp_t_2m':'rp_t_long')}catch(e){}})(ZT);pm(r.cancel?'Оплата отменена. Можно попробовать ещё раз.':'Оплата не прошла. Попробуй ещё раз или выбери другой способ оплаты в окне RuStore.')}
+      else{ZT(r.cancel?'rp_cancel':'rp_fail');setTimeout(()=>{if(r.cancel)askWhy('cancel');pwOff()},700);(function(f){try{const d=Date.now()-(window.__rpT||Date.now());f('rp_w_'+String(r.why||'x').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,18));f(d<5e3?'rp_t_5s':d<3e4?'rp_t_30s':d<12e4?'rp_t_2m':'rp_t_long')}catch(e){}})(ZT);pm(r.cancel?'Оплата отменена. Можно попробовать ещё раз.':'Оплата не прошла. Попробуй ещё раз или выбери другой способ оплаты в окне RuStore.')}
       return}
     if(IN_APP){location.href='https://zubrilab.ru/app/pay.html#'+new URLSearchParams({plan:fn===payLife?'life':fn===paySub?'sub':'trial',id:e});return}
     busy(true);try{await fn(e);await after(e)}catch(err){if(err.message==='widget')pm('Не удалось открыть форму оплаты. Проверь интернет и попробуй ещё раз.');else await after(e,3,'Оплата не прошла или была отменена. Если деньги списались — нажми «Я уже оплатил».')}finally{busy(false)}};
@@ -783,7 +789,7 @@ function showPaywall(){
   const buySub=async id=>{AM('subscribe_tap',{plan:id==='zubrila_sub_year'?'year':'month'});ZT(id==='zubrila_sub_year'?'pay_sub_year':'pay_sub_month');if(!(await RP.avail()).ok){pm('Оплата через RuStore сейчас недоступна. Обнови приложение RuStore и попробуй ещё раз.');return}
     ZT('rp_start');window.__rpT=Date.now();busy(true);pm('Открываю оплату RuStore…',true);const r=await RP.buy(id);busy(false);
     if(r.ok){ZT('rp_ok_sub');AMR(id==='zubrila_sub_year'?990:199,id,id==='zubrila_sub_year'?'sub_year':'sub_month');saveAccess({plan:'sub',sub:id,src:'rustore',exp:Date.now()+3*86400000});pm('Готово! Подписка оформлена, доступ открыт.',true);renderTrial();setTimeout(newSession,900)}
-    else{ZT(r.cancel?'rp_cancel':'rp_fail');try{const d=Date.now()-(window.__rpT||Date.now());ZT('rp_w_'+String(r.why||'x').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,18));ZT(d<5e3?'rp_t_5s':d<3e4?'rp_t_30s':d<12e4?'rp_t_2m':'rp_t_long')}catch(e){}pm(r.cancel?'Оплата отменена. Можно попробовать ещё раз.':'Оплата не прошла. Попробуй ещё раз или выбери другой способ оплаты в окне RuStore.')}};
+    else{ZT(r.cancel?'rp_cancel':'rp_fail');setTimeout(()=>{if(r.cancel)askWhy('cancel');pwOff()},700);try{const d=Date.now()-(window.__rpT||Date.now());ZT('rp_w_'+String(r.why||'x').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,18));ZT(d<5e3?'rp_t_5s':d<3e4?'rp_t_30s':d<12e4?'rp_t_2m':'rp_t_long')}catch(e){}pm(r.cancel?'Оплата отменена. Можно попробовать ещё раз.':'Оплата не прошла. Попробуй ещё раз или выбери другой способ оплаты в окне RuStore.')}};
   if($('btnYear'))$('btnYear').onclick=()=>buySub('zubrila_sub_year');
   if($('btnMonth'))$('btnMonth').onclick=()=>buySub('zubrila_sub_month');
   if(IN_APP)RP.avail().then(a=>{const v=$('payVia');if(a.ok&&v)v.textContent='Оплата через RuStore: карта, СБП, SberPay.'});
@@ -798,13 +804,40 @@ function showPaywall(){
   else if(/^#buy/.test(h)){history.replaceState(null,'',location.pathname);setTimeout(()=>$('btnLife').click(),50)}
 }
 if(accessActive())ZT('open_'+access().plan);
+/* один вопрос после отмены или закрытия оплаты (только приложение): ответил — больше не спрашиваем, пропустил — ещё один раз не раньше чем через 3 дня */
+/* посмотрел цену с главной и передумал — бесплатные слова остаются доступны (раньше экран оплаты закрывал учёбу до перезапуска) */
+function pwOff(){if(IN_APK&&zbView==='home'&&document.body.classList.contains('pw')&&!needPaywall()){newSession();zbHome()}}
+function askWhy(from){
+  if(!IN_APK||accessActive()||$('whyBox'))return;let o={};try{o=JSON.parse(LS.get('zb_why')||'{}')||{}}catch(e){}
+  if(o.a||(o.n||0)>=2||(o.t&&Date.now()-o.t<3*86400000))return;
+  o.n=(o.n||0)+1;o.t=Date.now();LS.set('zb_why',JSON.stringify(o));ZT('why_ask');
+  const d=document.createElement('div');d.id='whyBox';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
+  d.style.cssText='position:fixed;inset:0;z-index:99;background:rgba(31,42,68,.55);display:flex;align-items:flex-end;justify-content:center;padding:14px';
+  const V=[['dear','Дорого'],['trying','Ещё пробую'],['nosub','Не хочу подписку'],['other','Другое']];
+  d.innerHTML='<div style="background:var(--card);color:var(--fg);border-radius:22px;padding:20px;width:100%;max-width:460px"><h2 style="margin:0 0 .3rem;font-size:1.35rem">Почему не сейчас?</h2><p style="margin:0 0 .8rem;color:var(--muted)">Один вопрос — он поможет сделать приложение лучше.</p>'+V.map(v=>'<button class="btn" data-w="'+v[0]+'" style="display:block;width:100%;margin:.4rem 0;padding:.85rem 1rem;text-align:left">'+v[1]+'</button>').join('')+'<button class="btn" data-w="skip" style="display:block;width:100%;margin:.7rem 0 0;background:none;border:0;box-shadow:none;color:var(--muted)">Пропустить</button></div>';
+  document.body.appendChild(d);
+  const free=!needPaywall(),T={dear:'Можно взять один месяц за 199\u00a0₽ и отменить продление в любой момент.',trying:free?'Хорошо! Первые '+FREE_WORDS+' слов бесплатны — учись дальше.':'Хорошо! Прогресс сохранён, вернуться можно в любой момент.',nosub:'Есть вариант «Навсегда»: 1\u00a0490\u00a0₽ один раз, без подписки.',other:'Напиши нам, что смутило: support@zubrilab.ru'};
+  const close=()=>d.remove();
+  d.onclick=e=>{const b=e.target.closest('button');if(!b)return;const w=b.dataset.w;if(!w||w==='skip'){if(w)ZT('why_skip');close();return}
+    o.a=w;LS.set('zb_why',JSON.stringify(o));ZT('why_'+w);AM('why_not_now',{answer:w,from});
+    d.firstChild.innerHTML='<h2 style="margin:0 0 .4rem;font-size:1.35rem">Спасибо!</h2><p style="margin:0 0 1rem">'+T[w]+'</p><button class="btn primary" style="display:block;width:100%;margin:0">Понятно</button>'};
+}
+/* Первый урок (только приложение, только новый человек): 10 простых слов по 2 раза, сразу с вопроса, без карточек-знакомств */
+const FIRST_WORDS=10;
+function isFirst(){return IN_APK&&!accessActive()&&LS.get('zb_first')!=='done'&&!(stats.sess>0&&wordsInWork()>0&&LS.get('zb_first')!=='on')&&wordsInWork()<FIRST_WORDS}
+function firstPlan(){const out=[];
+  for(let i=0,n=0;i<words.length&&n<FIRST_WORDS;i++){if(/[(\/]/.test(words[i][0])||/[;,(]/.test(words[i][1]))continue;n++;const left=W[i]?Math.max(0,2-(W[i][2]||0)):2;if(left)out.push({i,kind:'A',left,ok:0,extra:0,fail:false,due:out.length*2,pri:0,shown:0,first:true})}
+  return out}
+let firstLesson=false;
 function newSession(){
   renderTrial();
   document.body.classList.remove('pw');
   if(needPaywall()){showPaywall();return}
-  SESSION=(accessActive()||SUBS)?100:20;
+  firstLesson=isFirst();if(firstLesson)LS.set('zb_first','on');
+  SESSION=firstLesson?30:(accessActive()||SUBS)?100:20;
+  $('zbBar').lastElementChild.textContent=firstLesson?'Первый урок: 10 слов, 2 минуты':'Подход';
   setTimeout(()=>{prefetchAudio()},800);
-  plan=pickWords();
+  plan=firstLesson?firstPlan():pickWords();
   pos=0;lastWord=-1;planned=plan.reduce((s,it)=>s+it.left,0);
   sess={ok:0,bad:0,learned:0,fresh:0,promoted:0};
   if(!planned){allDone();return}
@@ -902,13 +935,14 @@ function show(){
   if(!it){finish();return}
   current=it;lastWord=it.i;it.shown++;
   const w=words[it.i];
-  const isIntro=it.kind==='A'&&!W[it.i];
+  const isIntro=it.kind==='A'&&!W[it.i]&&!it.first;
   const kind=it.remedy>0?'R':isIntro?'intro':it.kind;
   current.view=kind;
   $('mode').textContent=MODE_TXT[kind];$('mode').className='mode '+MODE_CLS[kind];
   $('cardNum').textContent=(pos+1)+' / '+Math.min(SESSION,Math.max(planned,pos+1));
   $('sbar').style.width=(pos/Math.max(Math.min(planned,SESSION),1)*100)+'%';
   renderPips({i:it.i,kind});
+  if(it.first){$('mode').textContent='Как это по-английски?';$('wordCount').textContent='';$('pips').innerHTML=''}
   $('stage').innerHTML='<div class="prompt" id="prompt"></div>';
   $('prompt').textContent=w[1];
   $('verdict').textContent='';$('verdict').className='verdict';
@@ -953,6 +987,7 @@ function show(){
 function startKnow(){current.origKind=current.origKind||current.kind;current.kind='K';current.due=-1;lastWord=-1;show()}
 function knowButton(area){
   const row=document.createElement('div');row.className='row c';row.style.marginTop='10px';
+  if(current&&current.first)return;
   const b=document.createElement('button');b.className='btn';b.id='btnKnowAny';b.textContent='Уже знаю это слово';
   b.onclick=()=>{if(locked)return;startKnow()};row.appendChild(b);area.appendChild(row);
 }
@@ -1061,7 +1096,7 @@ function grade(it,right){ZT('answer');if(++ztN===20)ZT('answer20');
     else{toRemedy(it,e);k={t:'typeMiss',wasLearned:true}}
   }
   W[i]=e;
-  markDirty(i);renderPips({i,kind:it.remedy>0?'R':it.kind});renderTotals();renderChart();
+  markDirty(i);if(!it.first)renderPips({i,kind:it.remedy>0?'R':it.kind});renderTotals();renderChart();
   return k;
 }
 function confusedWith(text,i){
@@ -1092,6 +1127,7 @@ function showVerdict(right,k,correct,typo,conf){
     sub=k.t==='knownMiss'?'Не страшно: слово продолжит обычный путь, это не считается ошибкой':k.t==='typeMiss'?'Сейчас покажу его 3 раза с вариантами ответа, потом впишешь ещё раз':k.t==='rMiss'?'Покажу ещё раз чуть позже':k.t==='aMiss'?'Покажу это слово ещё раз чуть позже':k.wasLearned?'Слово вернулось на заучивание: в следующем подходе 10 повторов':'Слово вернулось на заучивание: в следующем подходе 10 повторов';
     v.className='verdict bad';
   }
+  if(current&&current.first)sub=right?'':'Не страшно — покажу это слово ещё раз';
   v.textContent=main;
   if(right&&current){const ft=famText(current.i);if(ft){const s=document.createElement('small');s.textContent=ft;v.appendChild(s)}}
   if(conf){const s=document.createElement('small');s.style.color='var(--fg)';s.textContent='Твой ответ: '+conf+'. А «'+words[current.i][1]+'» — это '+correct;v.appendChild(s)}
@@ -1099,13 +1135,18 @@ function showVerdict(right,k,correct,typo,conf){
 }
 function finish(){
   flush();
+  if(firstLesson){firstLesson=false;LS.set('zb_first','done');ZT('first_done');AM('first_lesson_done',{ok:sess.ok,bad:sess.bad});
+    $('sbar').style.width='100%';$('mode').textContent='Первый урок пройден';$('mode').className='mode rev';
+    $('cardNum').textContent='';$('wordCount').textContent='';$('pips').innerHTML='';$('answerArea').innerHTML='';$('verdict').textContent='';
+    $('stage').innerHTML='<div class="done zdone"><img src="bison.png" alt=""><strong>Первые '+wordsInWork()+' '+zbPl(wordsInWork(),'слово','слова','слов')+' уже в работе!</strong><span class="sub">Верных ответов: '+sess.ok+' из '+pos+'. Чтобы слова остались в памяти, повтори их в следующем подходе — сейчас или завтра.</span><button class="btn primary" id="btnNext">Закрепить эти слова</button><button class="btn" id="zbEnough">На сегодня хватит</button></div>';
+    $('btnNext').onclick=()=>{ZT('second_start');newSession()};$('zbEnough').onclick=()=>zbGo('home');return}
   if(!accessActive()){if(!SUBS||wordsInWork()>=FREE_WORDS){LS.set('zb_demo_done','1');ZT('demo_done');AM('free_limit_reached',{words:wordsInWork()})}else ZT('free_session');setTimeout(RATE,1500)}else{ZT('session_done');const zrS=+(LS.get('zr_s')||0)+1;LS.set('zr_s',String(zrS));if(zrS>=2)setTimeout(RATE,1500)}
   $('sbar').style.width='100%';
   $('mode').textContent='Подход завершён';$('mode').className='mode rev';
   $('cardNum').textContent='';$('wordCount').textContent='';$('pips').innerHTML='';
   $('answerArea').innerHTML='';$('verdict').textContent='';
   $('stage').innerHTML='<div class="done zdone"><img src="bison.png" alt=""><strong>'+pos+' '+zbPl(pos,'карточка','карточки','карточек')+' позади!</strong><span class="sub">Серьёзный подход — так и учат язык.</span><div class="zl"><span>Выучено навсегда</span><b>+'+sess.learned+'</b></div><div class="zg"><span><b style="color:#1E8C5A">'+sess.ok+'</b>верных ответов</span><span><b style="color:#C23A28">'+sess.bad+'</b>ошибок — вернутся</span><span><b>'+sess.fresh+'</b>новых слов</span><span><b>'+sess.promoted+'</b>заучено</span></div><button class="btn primary" id="btnNext">Следующий подход</button><button class="btn" id="zbEnough">На сегодня хватит</button></div>';
-  if(!accessActive())$('btnNext').textContent='Открыть все 5000 слов';
+  if(!accessActive()&&(!SUBS||wordsInWork()>=FREE_WORDS))$('btnNext').textContent='Открыть все 5000 слов';
   $('btnNext').onclick=newSession;$('btnNext').focus();{const zE=$('zbEnough');if(zE)zE.onclick=()=>zbGo('home')}
 }
 function allDone(){
@@ -1307,6 +1348,8 @@ function zbHome(){
     const demo=!accessActive()&&!SUBS, N=demo?20:100;
     let t,sub,btn;
     if(pwall){t=SUBS?FREE_WORDS+' бесплатных слов пройдено':'Демо-урок пройден';sub='Открой все 5 000 слов и учи без ограничений.';btn='Открыть все слова'}
+    else if(done&&IN_APK&&$('mode').textContent==='Первый урок пройден'){t='Первый урок пройден!';sub='Закрепи слова в следующем подходе.';btn='Закрепить слова'}
+    else if(firstLesson){t='Первый урок: 10 слов, 2 минуты';sub=pos>0?'Пройдено '+pos+' из '+planned+'. Продолжи с того же места.':'Сразу с первого вопроса. Ошибаться можно.';btn=pos>0?'Продолжить':'Начать'}
     else if(done&&demo){t='Демо-урок пройден!';sub='Открой все 5 000 слов и учи без ограничений.';btn='Открыть все слова'}
     else if(done){t='Подход пройден!';sub='Сегодня подходов: '+ds[4]+'. Ещё один?';btn='Следующий подход'}
     else if(pos>0){t='Подход: '+pos+' из '+N;sub='Продолжи с того же места.';btn='Продолжить подход'}
@@ -1315,12 +1358,13 @@ function zbHome(){
   }catch(e){}
 }
 function zbGo(v){
+  if(IN_APK&&v==='home'&&document.body.classList.contains('pw')){askWhy('close');zbView='home';pwOff()}
   zbView=v;document.body.classList.remove('v-home','v-lesson','v-prog');document.body.classList.add('v-'+v);
   if(v==='home')zbHome();if(v==='prog')renderChart();
   window.scrollTo(0,0);
   if(v==='lesson'){const i=$('typeIn');if(i)setTimeout(()=>i.focus(),50)}
 }
-window.zBack=()=>{if(zbView!=='home'){zbGo('home');return true}return false};
+window.zBack=()=>{const y=$('whyBox');if(y){y.remove();return true}if(zbView!=='home'){zbGo('home');return true}return false};
 /* на главной и в прогрессе клавиши 1–4 и Enter не отвечают на скрытую карточку */
 window.addEventListener('keydown',e=>{if(zbView!=='lesson'&&!(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))&&/^(Digit|Numpad)?[1-9]$|^Enter$|^Space$/.test(e.code||e.key)){e.stopImmediatePropagation()}},true);
 /* тестовая копия: zubrilab.ru/app-next/#demo — пройти демо-урок заново */
