@@ -693,7 +693,7 @@ async function checkAccess(email){
 }
 /* тихое обновление доступа при запуске; без сети доступ сохраняется до 7 дней */
 window.addEventListener('hashchange',()=>{if(/^#(buy|restore)/.test(location.hash)&&!accessActive())showPaywall()});
-(function(){const b=$('buyTop');if(!b)return;if(SALE)b.innerHTML='Купить 390&nbsp;₽ <s style="opacity:.7">490</s>';const u=()=>{b.hidden=accessActive()};u();setInterval(u,3000);b.onclick=()=>{if(typeof ZT==='function')ZT('buy_top');showPaywall();setTimeout(()=>{const l=$('btnLife');if(l)l.click()},60)}})();
+(function(){const b=$('buyTop');if(!b)return;if(SALE)b.innerHTML='Купить 390&nbsp;₽ <s style="opacity:.7">490</s>';const u=()=>{b.hidden=accessActive()};u();setInterval(u,3000);b.onclick=()=>{if(typeof ZT==='function')ZT('buy_top');showPaywall();if(IN_APK){zbGo('lesson');return}/* в приложении сначала показываем все варианты: год, месяц, навсегда */setTimeout(()=>{const l=$('btnLife');if(l)l.click()},60)}})();
 (function(){const a=access();if(a.plan==='life'||(a.plan==='code'&&accessActive())||a.src==='rustore'||navigator.onLine===false)return;const was=accessActive();checkAccess(a.email||deviceId()).then(j=>{renderTrial();if(j.active&&!was)location.reload()}).catch(()=>{})})();
 /* возврат из оплаты (Android-приложение): ждём подтверждения и открываем доступ */
 (function(){if(location.hash!=='#paid')return;history.replaceState(null,'',location.pathname);const id=deviceId();let n=0;
@@ -747,6 +747,7 @@ async function paySub(email){
 }
 const PRELAUNCH=false;
 function showPaywall(){
+  $('zbBar').lastElementChild.textContent='Полная версия';
   document.body.classList.add('pw');setTimeout(()=>{if(typeof zbHome==='function')zbHome()},0);
   if(PRELAUNCH){
     $('mode').textContent='Демо-урок пройден';$('mode').className='mode rev';
@@ -931,6 +932,7 @@ function renderPips(it){
   $('pips').innerHTML=Array.from({length:n},(_,k)=>'<i class="'+(k<c?'on':'')+'"></i>').join('');
 }
 function show(){
+  if(document.body.classList.contains('pw'))return; /* открыт экран оплаты: отложенная карточка его не затирает */
   const it=pos>=SESSION?null:nextItem();
   if(!it){finish();return}
   current=it;lastWord=it.i;it.shown++;
