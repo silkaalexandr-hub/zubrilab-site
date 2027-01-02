@@ -698,13 +698,13 @@ window.addEventListener('hashchange',()=>{if(/^#(buy|restore)/.test(location.has
   const t=async()=>{try{const j=await checkAccess(id);if(j.active){ZT('paid');setTimeout(()=>location.reload(),300);return}}catch(e){}if(++n<10)setTimeout(t,2500)};setTimeout(t,500)})();
 /* оплата через RuStore (android/app/src/rpay): системное окно RuStore вместо перехода на страницу оплаты */
 const RP=(()=>{const has=!!window.ZRPay,wait={};let av=null;
-  window.zRP=r=>{const f=wait[r.t];delete wait[r.t];if(f)f(r)};
+  window.zRP=r=>{if(r.t==='ack'){if(!r.ok&&typeof ZT==='function')ZT('rp_ack_fail');return}const f=wait[r.t];delete wait[r.t];if(f)f(r)};
   const call=(t,arg)=>new Promise(ok=>{wait[t]=ok;try{arg===undefined?ZRPay[t]():ZRPay[t](arg)}catch(e){delete wait[t];ok({t,ok:false,why:'js'})}
     setTimeout(()=>{if(wait[t]===ok){delete wait[t];ok({t,ok:false,why:'timeout'})}},t==='buy'?900000:15000)});
   return{has,avail:()=>has?(av||(av=call('avail'))):Promise.resolve({ok:false}),owned:id=>has?call('owned',id):Promise.resolve({ok:false}),buy:id=>call('buy',id)}})();
 const RP_ID='zubrila_zh_life';
 /* купленное через RuStore возвращается само: при запуске спрашиваем RuStore о покупках */
-(function(){if(!RP.has)return;RP.avail().then(a=>{ZT(a.ok?'rp_avail':'rp_unavail');if(!a.ok||accessActive())return;
+(function(){if(!RP.has)return;RP.avail().then(a=>{ZT(a.ok?'rp_avail':'rp_unavail');if(!a.ok)ZT('rp_un_'+String(a.cause||a.why||'x').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,18));if(!a.ok||accessActive())return;
   RP.owned(RP_ID).then(o=>{if(o.ok){saveAccess(Object.assign(access(),{plan:'life',src:'rustore'}));ZT('rp_restored');location.reload()}})})})();
 let cpLoaded=null;
 function loadCP(){if(window.cp)return Promise.resolve();if(cpLoaded)return cpLoaded;
@@ -771,8 +771,8 @@ function showPaywall(){
   const run=async fn=>{const e=getEmail();if(!e)return;ZT(fn===payLife?'pay_life':fn===paySub?'pay_sub':'pay_trial');
     if(IN_APP&&fn===payLife&&(await RP.avail()).ok){ZT('rp_start');window.__rpT=Date.now();busy(true);pm('Открываю оплату RuStore…',true);
       const r=await RP.buy(RP_ID);busy(false);
-      if(r.ok){ZT('rp_ok');saveAccess(Object.assign(access(),{plan:'life',src:'rustore'}));pm('Готово! Доступ открыт навсегда.',true);renderTrial();setTimeout(newSession,900)}
-      else{ZT(r.cancel?'rp_cancel':'rp_fail');(function(f){try{const d=Date.now()-(window.__rpT||Date.now());f('rp_w_'+String(r.why||'x').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,18));f(d<5e3?'rp_t_5s':d<3e4?'rp_t_30s':d<12e4?'rp_t_2m':'rp_t_long')}catch(e){}})(ZT);pm(r.cancel?'Оплата отменена. Можно попробовать ещё раз.':'Оплата не прошла. Попробуй ещё раз или выбери другой способ оплаты в окне RuStore.')}
+      if(r.ok){ZT('rp_ok');if(r.late)ZT('rp_late_ok');saveAccess(Object.assign(access(),{plan:'life',src:'rustore'}));pm('Готово! Доступ открыт навсегда.',true);renderTrial();setTimeout(newSession,900)}
+      else{ZT(r.cancel?'rp_cancel':'rp_fail');(function(f){try{const d=Date.now()-(window.__rpT||Date.now());f('rp_w_'+String(r.why||'x').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,18));f(r.pid?'rp_c_st_'+String(r.st||'x').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,12):'rp_c_nopid');if(r.cause)f('rp_f_'+String(r.cause).toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,18));if(r.sandbox)f('rp_sandbox');f(d<5e3?'rp_t_5s':d<3e4?'rp_t_30s':d<12e4?'rp_t_2m':'rp_t_long')}catch(e){}})(ZT);pm(r.cancel?'Оплата отменена. Можно попробовать ещё раз.':'Оплата не прошла. Попробуй ещё раз или выбери другой способ оплаты в окне RuStore.')}
       return}
     if(IN_APP){location.href='https://zubrilab.ru/app/pay.html#'+new URLSearchParams({plan:fn===payLife?'life':fn===paySub?'sub':'trial',id:e});return}
     busy(true);try{await fn(e);await after(e)}catch(err){if(err.message==='widget')pm('Не удалось открыть форму оплаты. Проверь интернет и попробуй ещё раз.');else await after(e,3,'Оплата не прошла или была отменена. Если деньги списались — нажми «Я уже оплатил».')}finally{busy(false)}};
